@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="#1d2030"/>
+  <g>
+    <rect x="6" y="20" width="20" height="20" rx="3" fill="#3a3f55"/>
+    <rect x="28" y="20" width="20" height="20" rx="3" fill="#f2a33a"/>
+    <rect x="50" y="20" width="20" height="20" rx="3" fill="#3a3f55"/>
+    <rect x="72" y="20" width="20" height="20" rx="3" fill="#3a3f55"/>
+    <rect x="94" y="20" width="20" height="20" rx="3" fill="#4c6fff"/>
+    <rect x="6" y="46" width="20" height="20" rx="3" fill="#4c6fff"/>
+    <rect x="28" y="46" width="20" height="20" rx="3" fill="#3a3f55"/>
+    <rect x="50" y="46" width="20" height="20" rx="3" fill="#f2a33a"/>
+    <rect x="72" y="46" width="20" height="20" rx="3" fill="#4c6fff"/>
+    <rect x="94" y="46" width="20" height="20" rx="3" fill="#4c6fff"/>
+    <rect x="6" y="72" width="20" height="28" rx="3" fill="#4c6fff"/>
+    <rect x="28" y="72" width="20" height="28" rx="3" fill="#4c6fff"/>
+    <rect x="50" y="72" width="20" height="28" rx="3" fill="#4c6fff"/>
+    <rect x="72" y="72" width="20" height="28" rx="3" fill="#4c6fff"/>
+    <rect x="94" y="72" width="20" height="28" rx="3" fill="#4c6fff"/>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#fff">
+    <text x="16" y="93">W</text><text x="38" y="93">O</text><text x="60" y="93">R</text><text x="82" y="93">D</text><text x="104" y="93">Y</text>
+  </g>
+</svg>

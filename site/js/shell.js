@@ -3,6 +3,7 @@
 // tracks play counts and time played per game.
 
 import { meta, requestPersistence } from './store.js';
+import { setupHelp } from './help.js';
 
 const ROOT = new URL('../', import.meta.url); // the site root
 
@@ -11,10 +12,13 @@ const ROOT = new URL('../', import.meta.url); // the site root
  * has been downloaded. Updating reloads the page; saves are in localStorage and
  * are not affected by the update (only the cached app files change).
  *
+ * `help` ({ title, html }) explains the game behind the page's .help-btn (see help.js).
+ *
  * Not registered on "localhost" so that edits show up immediately during
  * development; use 127.0.0.1 to test the offline/update behaviour locally.
  */
-export function startShell({ beforeReload } = {}) {
+export function startShell({ beforeReload, help } = {}) {
+  if (help) setupHelp(help);
   requestPersistence();
   if (!('serviceWorker' in navigator) || location.hostname === 'localhost') return;
 

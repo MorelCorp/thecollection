@@ -16,8 +16,10 @@ test('works offline once installed', async ({ page, context }) => {
   await context.setOffline(true);
   await page.goto('games/doubles/');
   await expect(page.locator('.tile')).toHaveCount(2);
+  await page.goto('games/wordy/');
+  await expect(page.locator('.key')).toHaveCount(28);
   await page.goto('./');
-  await expect(page.locator('.top-game')).toHaveCount(1);
+  await expect(page.locator('.top-game')).toHaveCount(2);
 });
 
 test('an update keeps the saved game', async ({ page }) => {

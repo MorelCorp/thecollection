@@ -10,4 +10,11 @@ export const GAMES = [
     path: 'games/doubles/',
     icon: 'games/doubles/icon.svg',
   },
+  {
+    id: 'wordy',
+    title: 'Wordy',
+    tagline: 'One five-letter word a day, six tries. Play any day since Jan 1, 2026.',
+    path: 'games/wordy/',
+    icon: 'games/wordy/icon.svg',
+  },
 ];

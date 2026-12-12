@@ -3,7 +3,8 @@
 A library of small games that runs as an installable web app (PWA), made for the iPhone.
 Games save as you play, work offline, and keep their saves when the app updates.
 
-**Games:** Doubles (slide and merge matching tiles, reach 2048).
+**Games:** Doubles (slide and merge matching tiles, reach 2048). Wordy (a five-letter
+word a day in six tries, the same for everyone; any past day since Jan 1, 2026 can be played).
 
 ## Play on an iPhone
 

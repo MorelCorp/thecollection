@@ -51,15 +51,15 @@ async function loadBoard(page, rows, extra = {}) {
 test('menu shows the game as a big icon, and it opens', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#top-title')).toHaveText('Start here');
-  await expect(page.locator('.top-game')).toHaveCount(1);
-  const img = page.locator('.top-game img');
+  await expect(page.locator('.top-game')).toHaveCount(2); // every game, in catalogue order
+  const img = page.locator('.top-game img').first();
   expect((await img.boundingBox()).width).toBeGreaterThan(90);
-  await page.locator('.top-game').click();
+  await page.locator('.top-game').first().click();
   await expect(page).toHaveURL(/games\/doubles\/$/);
   await expect(page.locator('.tile')).toHaveCount(2);
   await page.locator('.back').click();
   await expect(page.locator('#top-title')).toHaveText('Most played');
-  await expect(page.locator('.top-game .plays')).toHaveText('1 play');
+  await expect(page.locator('.top-game .plays').first()).toHaveText('1 play');
 });
 
 test('board fits the iPhone screen with no scrolling', async ({ page }) => {
@@ -128,7 +128,7 @@ test('export and import a backup of the saves', async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   page.on('dialog', (d) => d.accept());
   await page.locator('#import').setInputFiles(path);
-  await expect(page.locator('.top-game .plays')).toHaveText('2 plays');
+  await expect(page.locator('.top-game .plays').first()).toHaveText('2 plays');
   await page.goto('games/doubles/');
   await expect(page.locator('#score')).toHaveText('4');
 });
@@ -190,4 +190,12 @@ test('the page takes the colour of the highest tile, text stays readable', async
   await expect.poll(title).toBe('rgb(20, 22, 31)'); // dark text on yellow
   await page.locator('#undo').click();
   await expect.poll(bg).toBe(await tileBg(32));
+});
+
+test('the help button explains the game', async ({ page }) => {
+  await page.goto('games/doubles/');
+  await page.locator('.help-btn').click();
+  await expect(page.locator('.help-sheet h2')).toHaveText('How to play Doubles');
+  await page.locator('.help-sheet').getByRole('button', { name: 'Got it' }).click();
+  await expect(page.locator('.help-sheet')).toBeHidden();
 });

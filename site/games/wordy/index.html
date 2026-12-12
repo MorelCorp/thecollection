@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#12141c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Wordy · The Collection</title>
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="wordy.css" />
+    <script type="module" src="wordy.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="nav">
+        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+      </div>
+      <h1>Wordy</h1>
+      <div class="tools">
+        <button type="button" class="btn help-btn"></button>
+        <button id="stats-btn" type="button" class="btn btn-small icon-btn" aria-label="Statistics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="datebar" aria-label="Puzzle date">
+      <button id="prev-day" type="button" class="btn btn-small step" aria-label="Previous day">‹</button>
+      <button id="date-btn" type="button" class="date-btn" aria-haspopup="dialog">
+        <span class="date-num" id="date-num">Puzzle #1</span>
+        <span class="date-text"><span id="date-text">January 1, 2026</span> <span class="caret">▾</span></span>
+      </button>
+      <button id="next-day" type="button" class="btn btn-small step" aria-label="Next day">›</button>
+    </nav>
+
+    <main class="play">
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Guesses"></div>
+      </div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </main>
+
+    <section class="result" id="result" hidden>
+      <p class="result-title" id="result-title"></p>
+      <p class="result-text" id="result-text"></p>
+      <div class="result-actions">
+        <button id="share" type="button" class="btn btn-primary">Share</button>
+        <button id="other-day" type="button" class="btn">Other days</button>
+      </div>
+    </section>
+
+    <div class="keyboard" id="keyboard" aria-label="Keyboard"></div>
+
+    <dialog class="sheet" id="calendar" aria-label="Choose a day">
+      <div class="sheet-head">
+        <button id="cal-prev" type="button" class="btn btn-small step" aria-label="Previous month">‹</button>
+        <h2 id="cal-title">January 2026</h2>
+        <button id="cal-next" type="button" class="btn btn-small step" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-grid" id="cal-grid" role="grid"></div>
+      <p class="cal-legend">
+        <span><i class="swatch won"></i>Solved</span>
+        <span><i class="swatch lost"></i>Missed</span>
+        <span><i class="swatch playing"></i>Started</span>
+      </p>
+      <div class="sheet-actions">
+        <button id="cal-today" type="button" class="btn">Today</button>
+        <button type="button" class="btn btn-primary" data-close>Close</button>
+      </div>
+    </dialog>
+
+    <dialog class="sheet" id="stats" aria-label="Statistics">
+      <h2>Statistics</h2>
+      <div class="stat-row" id="stat-row"></div>
+      <h3>Guesses</h3>
+      <div class="dist" id="dist"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-primary" data-close>Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>

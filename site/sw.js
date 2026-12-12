@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [
@@ -19,6 +19,7 @@ const ASSETS = [
   'css/base.css',
   'css/menu.css',
   'js/games.js',
+  'js/help.js',
   'js/menu.js',
   'js/shell.js',
   'js/store.js',
@@ -35,6 +36,13 @@ const ASSETS = [
   'games/doubles/goo.js',
   'games/doubles/icon.svg',
   'games/doubles/logic.js',
+  'games/wordy/',
+  'games/wordy/index.html',
+  'games/wordy/icon.svg',
+  'games/wordy/logic.js',
+  'games/wordy/words.js',
+  'games/wordy/wordy.css',
+  'games/wordy/wordy.js',
 ];
 
 self.addEventListener('install', (event) => {

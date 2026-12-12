@@ -19,8 +19,13 @@ site/
   manifest.webmanifest, icons/   (icons from scripts/make-icons.py)
   games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
-scripts/serve.mjs    static dev server; make-icons.py
+scripts/serve.mjs    static dev server; make-icons.py; make-wordy-words.py (ran once, see below)
 ```
+
+**Wordy's words are frozen.** `site/games/wordy/words.js` lists the answers in day order
+(`ANSWERS[0]` = 2026-01-01, everyone gets the same word on the same local date). Never
+reorder, insert, delete or regenerate: that changes the word of days already played. Fix a
+bad answer by replacing that one word in place. `tests/wordy.test.mjs` pins a few days.
 
 ## Saves: rules that keep player data safe
 
@@ -53,7 +58,11 @@ scripts/serve.mjs    static dev server; make-icons.py
 
 `site/games/<id>/` (copy the structure of `doubles/`), an entry in `js/games.js`, its files in
 `sw.js` ASSETS. The page imports `../../js/store.js` and `../../js/shell.js`, calls
-`trackSession(id)` and `startShell({ beforeReload: save })`, has a back link to `../../`.
+`trackSession(id)` and `startShell({ beforeReload: save, help: { title, html } })`, and has a
+back link to `../../` and an empty `<button class="btn help-btn">` in its header (next to the back
+link, or with the game's other square buttons on the right)
+(`js/help.js` draws the icon and opens `help` in a sheet explaining the game: every game has one,
+`tests/games.test.mjs` checks it).
 Keep game rules in a DOM-free `logic.js` with unit tests. Give each game an original name and look.
 
 ## iPhone UI

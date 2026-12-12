@@ -374,7 +374,7 @@ const KEYS = {
 
 addEventListener('keydown', (e) => {
   const dir = KEYS[e.key];
-  if (!dir || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!dir || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
   e.preventDefault();
   move(dir);
 });
@@ -463,6 +463,20 @@ renderAll();
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 trackSession(GAME_ID);
 startShell({
+  help: {
+    title: 'How to play Doubles',
+    html: `<p>Swipe up, down, left or right: every tile slides as far as it can that way.
+      (Arrow keys work too.)</p>
+      <ul>
+        <li>Two tiles with the <strong>same number</strong> that bump into each other merge into
+          one tile worth their sum: 2 + 2 = 4, 4 + 4 = 8…</li>
+        <li>After every move a new 2 (sometimes a 4) appears in an empty square.</li>
+        <li>Each merge adds the new tile's value to your <strong>score</strong>.</li>
+        <li>Make a <strong>${G.GOAL}</strong> tile to win, then keep going if you like.</li>
+        <li>The game ends when the board is full and no two touching tiles match.</li>
+      </ul>
+      <p><strong>Undo</strong> takes back your last move. Your game is saved after every move.</p>`,
+  },
   beforeReload() {
     settle(); // a move still sliding lands before the reload
     persist();
