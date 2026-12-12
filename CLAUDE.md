@@ -37,6 +37,13 @@ scripts/serve.mjs    static dev server; make-icons.py
 
 ## Releasing a change
 
+> **Every time JF asks to push** (or before any push to `main`), remind JF of the update
+> step before pushing: say whether the push changes anything under `site/`, and if it does,
+> whether `VERSION` in `site/sw.js` has been bumped. If it has not, propose the new version
+> and wait for JF's OK. A push that changes nothing under `site/` needs no bump: say so.
+> Reason: a push to `main` deploys straight to the phones, and without a new `VERSION` the
+> installed app keeps serving the old cached files and never shows its Update bar.
+
 1. Bump `VERSION` in `site/sw.js` (semver-ish). Without it, installed phones keep the old files.
 2. Every file under `site/` must be in `ASSETS` (and each game's folder URL `games/<id>/`);
    `tests/assets.test.mjs` fails otherwise.
