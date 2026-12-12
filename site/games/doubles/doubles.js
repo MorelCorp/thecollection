@@ -1,6 +1,8 @@
 // Doubles: page controller. Input (swipes, arrow keys), rendering and saving.
 
 import * as G from './logic.js';
+import { createGoo, pairLobes } from './goo.js';
+import { wantsDarkText, DARK_TEXT, LIGHT_TEXT } from './colors.js';
 import { gameStore } from '../../js/store.js';
 import { startShell, trackSession } from '../../js/shell.js';
 
@@ -16,7 +18,6 @@ const store = gameStore(GAME_ID, {
 const $ = (id) => document.getElementById(id);
 const tilesEl = $('tiles');
 const els = new Map(); // tile id -> element
-let pending = []; // ghost elements waiting to be removed
 
 let save = store.load();
 let state = G.isValidState(save.game) ? save.game : startGame();
@@ -36,6 +37,8 @@ function persist() {
 
 // ---- Rendering ---------------------------------------------------------------
 
+const goo = createGoo($('goo'));
+
 function place(el, t) {
   el.style.setProperty('--r', t.r);
   el.style.setProperty('--c', t.c);
@@ -47,56 +50,101 @@ function makeTile(t, cls) {
   el.dataset.v = t.v;
   el.dataset.len = String(t.v).length;
   el.setAttribute('role', 'gridcell');
-  el.innerHTML = `<div class="tile-inner">${t.v}</div>`;
+  el.innerHTML = `<div class="tile-inner"><span>${t.v}</span></div>`;
   place(el, t);
   tilesEl.append(el);
   els.set(t.id, el);
 }
 
-function flushGhosts() {
-  for (const el of pending) el.remove();
-  pending = [];
+const looks = new Map(); // tile value -> {bg, fg}, as styled by doubles.css
+
+/** The colours of a tile of value v (read from the stylesheet with a hidden probe). */
+function lookOf(v) {
+  if (!looks.has(v)) {
+    const probe = document.createElement('div');
+    probe.className = 'tile' + (v > G.GOAL ? ' super' : '');
+    probe.dataset.v = v;
+    probe.style.visibility = 'hidden';
+    probe.innerHTML = '<div class="tile-inner"></div>';
+    tilesEl.append(probe);
+    const cs = getComputedStyle(probe.firstElementChild);
+    looks.set(v, { bg: cs.backgroundColor, fg: cs.color });
+    probe.remove();
+  }
+  return looks.get(v);
+}
+
+// ---- Page background ---------------------------------------------------------
+// The page takes the colour of the highest tile on the board. When a merge makes a
+// new highest tile, the new colour spreads from that tile as a circle, while the
+// merged tile pops back. Text on the page turns dark on light colours.
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let bgValue = null;
+let wave = null; // { el, look } the circle spreading right now
+
+function pageLook(v) {
+  const { bg } = lookOf(v);
+  const dark = wantsDarkText(bg);
+  return {
+    bg,
+    fg: dark ? DARK_TEXT : LIGHT_TEXT,
+    muted: dark ? 'rgb(20 22 31 / 0.68)' : 'rgb(238 240 247 / 0.68)',
+  };
+}
+
+function paintPage(look) {
+  document.body.style.backgroundColor = look.bg;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.bg);
+}
+
+/** Give the page the colour of tile value v; spread it from `origin` ({x, y}) if given. */
+function setBackground(v, origin) {
+  if (v === bgValue) return;
+  bgValue = v;
+  const look = pageLook(v);
+  const body = document.body.style;
+  body.setProperty('--page-fg', look.fg);
+  body.setProperty('--page-muted', look.muted);
+  if (wave) {
+    // A circle still spreading: land it now.
+    wave.el.remove();
+    paintPage(wave.look);
+    wave = null;
+  }
+  if (!origin || reduceMotion.matches || !Element.prototype.animate) return paintPage(look);
+
+  const el = document.createElement('div');
+  el.className = 'bg-wave';
+  el.style.backgroundColor = look.bg;
+  document.body.append(el);
+  const { x, y } = origin;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const anim = el.animate(
+    [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
+    { duration: 480, easing: 'cubic-bezier(0.25, 0.7, 0.3, 1)' },
+  );
+  const mine = { el, look };
+  wave = mine;
+  anim.finished.then(
+    () => {
+      if (wave !== mine) return;
+      paintPage(look);
+      el.remove();
+      wave = null;
+    },
+    () => {},
+  );
 }
 
 /** Draw the board from scratch, without animation. */
 function renderAll() {
-  flushGhosts();
+  settle();
+  goo.clear();
   tilesEl.replaceChildren();
   els.clear();
   for (const t of state.tiles) makeTile(t);
-  renderChrome();
-}
-
-/** Animate one move: slide tiles, merge ghosts into new tiles, pop in the spawn. */
-function renderMove(res) {
-  flushGhosts();
-  const ghostIds = new Set(res.ghosts.map((g) => g.id));
-  for (const g of res.ghosts) {
-    const el = els.get(g.id);
-    if (!el) continue;
-    el.classList.add('ghost');
-    place(el, g);
-    els.delete(g.id);
-    pending.push(el);
-  }
-  const merged = new Set(res.merged);
-  for (const t of state.tiles) {
-    const el = els.get(t.id);
-    if (el) place(el, t);
-    else makeTile(t, merged.has(t.id) ? 'pop' : t.id === res.spawned ? 'spawn' : '');
-  }
-  for (const [id, el] of els) {
-    if (!state.tiles.some((t) => t.id === id) && !ghostIds.has(id)) {
-      el.remove();
-      els.delete(id);
-    }
-  }
-  const batch = pending;
-  setTimeout(() => {
-    for (const el of batch) el.remove();
-    pending = pending.filter((el) => !batch.includes(el));
-  }, 130);
-  if (res.gained) showGain(res.gained);
+  setBackground(G.maxTile(state.tiles));
   renderChrome();
 }
 
@@ -135,20 +183,166 @@ function renderOverlay() {
   }
 }
 
-// ---- Actions -----------------------------------------------------------------
+// ---- Motion ------------------------------------------------------------------
+// A move is shown as a timeline k = squares travelled (0 .. the longest trip).
+// Each tile moves min(k, its own trip), so it stops where the move leaves it.
+// Dragging sets k from the finger; releasing, cancelling or a key animates k.
+// Merging pairs are drawn by goo.js as one soft body while they come together.
 
-function move(dir) {
+const MS_PER_SQUARE = 42; // slide speed
+let motion = null; // the move being shown: { dir, axis, sign, res, dest, pairs, m, k, kmax }
+let anim = null; // { raf, to, done }
+
+/** Board measures in pixels: tile, tile + gap, gap, inner size. */
+function metrics() {
+  const board = $('board').getBoundingClientRect().width;
+  const size = tilesEl.getBoundingClientRect().width;
+  const gap = (board - size) / 2;
+  return { size, gap, cell: (size - 3 * gap) / 4, step: (size + gap) / 4 };
+}
+
+const trip = (t, d) => Math.abs(d.r - t.r) + Math.abs(d.c - t.c);
+
+/** Prepare to show a move in `dir` (computed now, applied by finishMove). */
+function beginMotion(dir) {
   const res = G.play(state, dir);
-  if (!res.moved) return;
+  const axis = dir === 'left' || dir === 'right' ? 'x' : 'y';
+  const sign = dir === 'right' || dir === 'down' ? 1 : -1;
+  const m = metrics();
+  const dest = new Map(res.state.tiles.map((t) => [t.id, t]));
+  for (const g of res.ghosts) dest.set(g.id, g);
+  const byId = new Map(state.tiles.map((t) => [t.id, t]));
+  goo.resize(m.size, m.cell);
+  const pairs = res.pairs.map((p) => {
+    const elA = els.get(p.a);
+    const elB = els.get(p.b);
+    const fx = goo.addPair(byId.get(p.a).v, getComputedStyle(elA.firstElementChild), lookOf(p.v));
+    elA.style.visibility = elB.style.visibility = 'hidden';
+    return { ...p, A: byId.get(p.a), B: byId.get(p.b), elA, elB, fx };
+  });
+  const kmax = Math.max(0, ...state.tiles.map((t) => trip(t, dest.get(t.id) ?? t)));
+  motion = { dir, axis, sign, res, dest, pairs, m, k: 0, kmax };
+  frame(0);
+}
+
+/** Show the move at k squares. */
+function frame(k) {
+  if (!motion) return;
+  const { axis, sign, dest, pairs, m } = motion;
+  motion.k = k;
+  const at = (t) => {
+    const d = dest.get(t.id) ?? t;
+    const kk = Math.min(k, trip(t, d));
+    return axis === 'x' ? { r: t.r, c: t.c + sign * kk } : { r: t.r + sign * kk, c: t.c };
+  };
+  for (const t of state.tiles) {
+    const el = els.get(t.id);
+    if (el) place(el, at(t));
+  }
+  for (const p of pairs) {
+    const a = at(p.A);
+    const b = at(p.B);
+    const { lobes, squeeze } = pairLobes({
+      axis,
+      sign,
+      pA: axis === 'x' ? a.c : a.r,
+      pB: axis === 'x' ? b.c : b.r,
+      q: axis === 'x' ? a.r : a.c,
+      m,
+    });
+    p.fx.draw(lobes, squeeze);
+  }
+}
+
+/** Drop the move being shown: tiles back where they are in the state. */
+function dropMotion() {
+  if (!motion) return;
+  frame(0);
+  for (const p of motion.pairs) {
+    p.fx.remove();
+    p.elA.style.visibility = p.elB.style.visibility = '';
+  }
+  motion = null;
+}
+
+/** Apply the move being shown: the pairs fuse, a new tile appears. */
+function finishMove() {
+  const { res, pairs, axis } = motion;
+  motion = null;
+  for (const p of pairs) {
+    p.fx.remove();
+    p.elA.remove();
+    p.elB.remove();
+    els.delete(p.a);
+    els.delete(p.b);
+  }
   save.prev = state;
   state = res.state;
   if (res.wonNow) save.wins += 1;
   persist();
-  renderMove(res);
+  const fused = new Set(res.merged);
+  for (const t of state.tiles) {
+    const el = els.get(t.id);
+    if (el) place(el, t);
+    else makeTile(t, fused.has(t.id) ? `fuse fuse-${axis}` : t.id === res.spawned ? 'spawn' : '');
+  }
+  const top = G.maxTile(state.tiles);
+  if (top > bgValue) {
+    // A merge made a new highest tile: its colour spreads from it.
+    const newTop = state.tiles.find((t) => t.v === top && fused.has(t.id));
+    const rect = newTop && els.get(newTop.id).getBoundingClientRect();
+    setBackground(top, rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
+  }
+  if (res.gained) showGain(res.gained);
+  renderChrome();
+}
+
+const easeOut = (u) => 1 - (1 - u) ** 3;
+const easeInOut = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
+
+/** Animate the shown move from its current k to `to`, then call done. */
+function animateTo(to, ease, done) {
+  const from = motion.k;
+  const dur = Math.min(150, Math.max(60, Math.abs(to - from) * MS_PER_SQUARE));
+  const t0 = performance.now();
+  const tick = (now) => {
+    const u = Math.min(1, (now - t0) / dur);
+    frame(from + (to - from) * ease(u));
+    if (u < 1) anim.raf = requestAnimationFrame(tick);
+    else {
+      anim = null;
+      done();
+    }
+  };
+  anim = { raf: requestAnimationFrame(tick), to, done };
+}
+
+/** End any animation or drag right away (before a new input or a redraw). */
+function settle() {
+  if (anim) {
+    const a = anim;
+    anim = null;
+    cancelAnimationFrame(a.raf);
+    frame(a.to);
+    a.done();
+  }
+  drag = null;
+  dropMotion();
+}
+
+// ---- Actions -----------------------------------------------------------------
+
+function move(dir) {
+  settle();
+  if (G.isPaused(state)) return;
+  beginMotion(dir);
+  if (!motion.res.moved) return dropMotion();
+  animateTo(motion.kmax, easeInOut, finishMove);
 }
 
 function undo() {
   if (!save.prev) return;
+  settle();
   state = save.prev;
   save.prev = null;
   persist();
@@ -158,6 +352,7 @@ function undo() {
 function newGame(ask = true) {
   if (ask && state.moves > 0 && !G.isPaused(state) && !confirm('Start a new game? This one will be lost.'))
     return;
+  settle();
   state = startGame();
   persist();
   renderAll();
@@ -184,23 +379,70 @@ addEventListener('keydown', (e) => {
   move(dir);
 });
 
-// Swipes anywhere on the play area (not just on the board: easier one-handed).
-let start = null;
+// Drags anywhere on the play area (not just on the board: easier one-handed).
+// The tiles follow the finger: each one moves with it, 1:1, until it reaches the
+// cell the move would take it to. Stop and they stop; drag back and they come
+// back. On release the move counts only if the finger is at least COMMIT squares
+// from where it started; otherwise the tiles slide back.
+const COMMIT = 1.5; // squares
+const AXIS_LOCK = 10; // px before the drag picks horizontal or vertical
+let drag = null; // { id, x, y, axis }
 const playEl = $('play');
+
+/** Squares dragged along the locked axis, and the direction they mean. */
+function dragAmount(e) {
+  const v = drag.axis === 'x' ? e.clientX - drag.x : e.clientY - drag.y;
+  const dir = drag.axis === 'x' ? (v > 0 ? 'right' : 'left') : v > 0 ? 'down' : 'up';
+  return { squares: Math.abs(v) / metricsCache.step, dir };
+}
+let metricsCache = null;
+
 playEl.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button')) return;
-  start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  if (drag || e.target.closest('button')) return;
+  settle(); // a move still sliding lands now
+  if (G.isPaused(state)) return;
+  metricsCache = metrics();
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null };
+  try {
+    playEl.setPointerCapture(e.pointerId); // keep following outside the play area
+  } catch {
+    /* pointer already gone */
+  }
 });
-const endSwipe = (e) => {
-  if (!start || e.pointerId !== start.id) return;
-  const dx = e.clientX - start.x;
-  const dy = e.clientY - start.y;
-  start = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
-};
-playEl.addEventListener('pointerup', endSwipe);
-playEl.addEventListener('pointercancel', () => (start = null));
+
+playEl.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK) {
+    // Back near the start: free to choose another axis.
+    drag.axis = null;
+    dropMotion();
+    return;
+  }
+  drag.axis ??= Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  const { squares, dir } = dragAmount(e);
+  if (motion?.dir !== dir) {
+    dropMotion();
+    beginMotion(dir);
+  }
+  frame(squares);
+});
+
+function endDrag(e, commit) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const amount = drag.axis ? dragAmount(e) : null;
+  drag = null;
+  if (!motion) return;
+  if (commit && motion.res.moved && amount.squares >= COMMIT) {
+    animateTo(motion.kmax, easeOut, finishMove); // carry on to the end
+  } else {
+    animateTo(0, easeOut, dropMotion); // slide back
+  }
+}
+
+playEl.addEventListener('pointerup', (e) => endDrag(e, true));
+playEl.addEventListener('pointercancel', (e) => endDrag(e, false));
 // iOS: stop the rubber-band scroll and pull-to-refresh gestures on the page.
 document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
@@ -218,5 +460,11 @@ $('overlay-actions').addEventListener('click', (e) => {
 document.querySelector('.cells').innerHTML = '<span></span>'.repeat(G.SIZE * G.SIZE);
 persist();
 renderAll();
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 trackSession(GAME_ID);
-startShell({ beforeReload: persist });
+startShell({
+  beforeReload() {
+    settle(); // a move still sliding lands before the reload
+    persist();
+  },
+});

@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [
@@ -29,8 +29,10 @@ const ASSETS = [
   'icons/icon.svg',
   'games/doubles/',
   'games/doubles/index.html',
+  'games/doubles/colors.js',
   'games/doubles/doubles.css',
   'games/doubles/doubles.js',
+  'games/doubles/goo.js',
   'games/doubles/icon.svg',
   'games/doubles/logic.js',
 ];

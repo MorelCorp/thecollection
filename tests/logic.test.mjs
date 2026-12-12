@@ -91,3 +91,12 @@ test('new game has two tiles and validates', () => {
   assert.equal(G.isValidState(null), false);
   assert.equal(G.isValidState({ ...s, tiles: [{ r: 0, c: 0, v: 2 }, { r: 0, c: 0, v: 2 }] }), false);
 });
+
+test('each merge is reported as a pair: b ahead, a sliding into it', () => {
+  // ids: row 0 = 1 (col 1), 2 (col 3); both 2s go left into column 0
+  const res = G.slide(from([[0, 2, 0, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left');
+  assert.equal(res.pairs.length, 1);
+  const [p] = res.pairs;
+  assert.deepEqual({ v: p.v, r: p.r, c: p.c, a: p.a, b: p.b }, { v: 4, r: 0, c: 0, a: 2, b: 1 });
+  assert.equal(res.state.tiles.find((t) => t.id === p.id).v, 4);
+});

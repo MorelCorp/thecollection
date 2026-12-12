@@ -30,6 +30,7 @@ test('an update keeps the saved game', async ({ page }) => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(400); // let the last move land
     const before = await page.evaluate(() => localStorage.getItem('tc:game:doubles'));
 
     // Release a new version.

@@ -68,9 +68,11 @@ export function isPaused(state) {
 
 /**
  * Slide every tile in a direction, without spawning.
- * Returns { state, moved, gained, ghosts, merged }:
+ * Returns { state, moved, gained, ghosts, merged, pairs }:
  *   ghosts: [{id, r, c}] tiles that disappeared into a merge, with the cell they slid to
  *   merged: ids of the tiles created by merges
+ *   pairs:  [{id, v, r, c, a, b}] one per merge: the new tile (id, value, cell), and the
+ *           two tiles that fuse into it: `b` is the one ahead, `a` the one sliding into it
  */
 export function slide(state, dir) {
   const [dr, dc] = DIRS[dir];
@@ -81,6 +83,7 @@ export function slide(state, dir) {
   const fresh = new Set(); // tiles created this move cannot merge again
   const ghosts = [];
   const merged = [];
+  const pairs = [];
   let nextId = state.nextId;
   let gained = 0;
   let moved = false;
@@ -103,6 +106,7 @@ export function slide(state, dir) {
         fresh.add(m);
         ghosts.push({ id: t.id, r: nr, c: nc }, { id: other.id, r: nr, c: nc });
         merged.push(m.id);
+        pairs.push({ id: m.id, v: m.v, r: nr, c: nc, a: t.id, b: other.id });
         g[r][c] = null;
         g[nr][nc] = m;
         gained += m.v;
@@ -123,6 +127,7 @@ export function slide(state, dir) {
     gained,
     ghosts,
     merged,
+    pairs,
   };
 }
 
@@ -131,7 +136,7 @@ export function slide(state, dir) {
  * Returns the slide result plus { spawned: id|null, wonNow: boolean }.
  */
 export function play(state, dir, rng = Math.random) {
-  const none = { state, moved: false, gained: 0, ghosts: [], merged: [], spawned: null, wonNow: false };
+  const none = { state, moved: false, gained: 0, ghosts: [], merged: [], pairs: [], spawned: null, wonNow: false };
   if (isPaused(state)) return none;
   const res = slide(state, dir);
   if (!res.moved) return none;

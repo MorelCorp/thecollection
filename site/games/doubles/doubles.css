@@ -44,6 +44,7 @@ body {
 }
 .bar h1 {
   grid-area: title;
+  color: var(--page-fg, var(--text));
   margin: 4px 0 0;
   font-size: clamp(26px, 8vw, 36px);
   font-weight: 800;
@@ -143,11 +144,19 @@ body {
     calc(var(--c) * (var(--cell) + var(--gap))),
     calc(var(--r) * (var(--cell) + var(--gap)))
   );
-  transition: transform 0.11s ease-in-out;
   z-index: 2;
+  /* No transition: doubles.js moves tiles frame by frame (they follow the finger). */
 }
-.tile.ghost {
-  z-index: 1;
+
+/* Merging pairs, drawn as one soft body by goo.js */
+.goo {
+  position: absolute;
+  inset: var(--gap);
+  width: calc(100% - 2 * var(--gap));
+  height: calc(100% - 2 * var(--gap));
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
 }
 .tile-inner {
   display: grid;
@@ -173,10 +182,7 @@ body {
   font-size: calc(var(--cell) * 0.23);
 }
 .tile.spawn .tile-inner {
-  animation: spawn 0.16s 0.09s ease-out backwards;
-}
-.tile.pop .tile-inner {
-  animation: pop 0.18s 0.08s ease-out backwards;
+  animation: spawn 0.18s 0.03s ease-out backwards;
 }
 @keyframes spawn {
   from {
@@ -184,15 +190,48 @@ body {
     opacity: 0;
   }
 }
-@keyframes pop {
-  0% {
-    transform: scale(0.6);
+
+/* Two halves become one: the body rebounds along the slide axis, then settles.
+   It starts as the squeezed pair ends (a little taller than wide), so the swap
+   from the pair to the new tile is seamless. */
+.tile.fuse-x .tile-inner {
+  animation: fuse-x 0.34s ease-in-out;
+}
+.tile.fuse-y .tile-inner {
+  animation: fuse-y 0.34s ease-in-out;
+}
+@keyframes fuse-x {
+  0% { transform: scale(1, 1.08); }
+  30% { transform: scale(1.09, 0.94); }
+  58% { transform: scale(0.97, 1.03); }
+  80% { transform: scale(1.01, 0.995); }
+  100% { transform: scale(1); }
+}
+@keyframes fuse-y {
+  0% { transform: scale(1.08, 1); }
+  30% { transform: scale(0.94, 1.09); }
+  58% { transform: scale(1.03, 0.97); }
+  80% { transform: scale(0.995, 1.01); }
+  100% { transform: scale(1); }
+}
+/* The new number swells in as the two old ones fuse. */
+.tile.fuse .tile-inner span {
+  animation: fuse-number 0.22s ease-out;
+}
+@keyframes fuse-number {
+  from {
+    opacity: 0.35;
+    transform: scale(0.7);
   }
-  60% {
-    transform: scale(1.14);
-  }
-  100% {
-    transform: scale(1);
+}
+.tile-inner span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-inner,
+  .tile-inner span {
+    animation: none !important;
   }
 }
 
@@ -262,5 +301,19 @@ body {
   margin: 0;
   font-size: 14px;
   text-align: center;
-  color: var(--muted);
+  color: var(--page-muted, var(--muted));
+}
+/* Text fades with the page colour, but not on load (doubles.js adds .ready). */
+.ready .bar h1,
+.ready .hint {
+  transition: color 0.3s 0.1s;
+}
+
+/* The page colour follows the highest tile; a new one spreads as a circle
+   from the tile that made it (see setBackground in doubles.js). */
+.bg-wave {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* above the page colour, below everything else */
+  pointer-events: none;
 }
