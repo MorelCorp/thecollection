@@ -1,0 +1,74 @@
+// The Collection: service worker.
+//
+// Serves the app from a cache named after VERSION, so it works offline and every
+// file of one version is served together. To release a change: bump VERSION
+// (and list any new file in ASSETS; tests/assets.test.mjs checks that).
+// The new version downloads in the background; pages show an "Update" bar and
+// switch when the player taps it.
+//
+// Saves live in localStorage, which this worker never touches: only the
+// "tc-shell-*" caches are replaced on update.
+
+const VERSION = '0.1.0';
+const CACHE = `tc-shell-${VERSION}`;
+
+const ASSETS = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/base.css',
+  'css/menu.css',
+  'js/games.js',
+  'js/menu.js',
+  'js/shell.js',
+  'js/store.js',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/icon.svg',
+  'games/doubles/',
+  'games/doubles/index.html',
+  'games/doubles/doubles.css',
+  'games/doubles/doubles.js',
+  'games/doubles/icon.svg',
+  'games/doubles/logic.js',
+];
+
+self.addEventListener('install', (event) => {
+  // cache: 'reload' skips the HTTP cache so a new version never stores stale files.
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k.startsWith('tc-shell-') && k !== CACHE).map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  event.respondWith(
+    caches
+      .open(CACHE)
+      .then((c) => c.match(req, { ignoreSearch: true }))
+      .then((hit) => hit || fetch(req)),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data?.type === 'GET_VERSION') event.ports[0]?.postMessage({ version: VERSION });
+});

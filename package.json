@@ -1,0 +1,15 @@
+{
+  "name": "the-collection",
+  "private": true,
+  "description": "The Collection: a library of HTML games, played as a PWA. The site in site/ has no build step.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "icons": "python3 scripts/make-icons.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

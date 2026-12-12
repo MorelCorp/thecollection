@@ -1,0 +1,122 @@
+/* The Collection: game menu. */
+
+body {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.menu-header h1 {
+  margin: 8px 0 20px;
+  font-size: clamp(30px, 9vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.section-title {
+  margin: 28px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Big icons: the 3 most played games */
+.top-games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 4vw, 20px);
+}
+.top-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.top-game img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  transition: transform 0.12s;
+}
+.top-game:active img {
+  transform: scale(0.94);
+}
+.top-game .name {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.top-game .plays {
+  margin-top: -6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Every game */
+.game-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.game-row:active {
+  background: var(--surface-2);
+}
+.game-row img {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 13px;
+}
+.game-row .text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.game-row .name {
+  font-weight: 700;
+}
+.game-row .tagline,
+.game-row .stats {
+  font-size: 14px;
+  color: var(--muted);
+}
+.game-row .chevron {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 24px;
+}
+
+.saves {
+  margin-top: 36px;
+  padding-bottom: 72px; /* room for the update bar */
+}
+.note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.saves-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.version {
+  margin-top: 16px;
+  font-size: 12px;
+}

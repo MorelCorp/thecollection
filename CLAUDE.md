@@ -1,0 +1,66 @@
+# The Collection
+
+A library of small HTML games, installed on an iPhone as one PWA (Add to Home Screen).
+Plain HTML/CSS/ES modules in `site/`: **no build step, no runtime dependencies**. `site/` is
+the whole app; deploy it as static files over HTTPS.
+
+## Layout
+
+```
+site/
+  index.html, css/menu.css, js/menu.js   menu: 3 most played as big icons, then all games
+  js/games.js        the catalogue (id, title, tagline, path, icon) — add every game here
+  js/store.js        all persistence (localStorage, versioned records, migrations, backup)
+  js/shell.js        shared by every page: service worker + update bar, play/time tracking
+  css/base.css       shared look (colours, buttons, safe areas)
+  sw.js              service worker: VERSION + ASSETS precache list
+  manifest.webmanifest, icons/   (icons from scripts/make-icons.py)
+  games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
+tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
+scripts/serve.mjs    static dev server; make-icons.py
+```
+
+## Saves: rules that keep player data safe
+
+- Storage is localStorage, prefix `tc:`. `tc:meta` = general info on all games (plays, time,
+  last played, written by `shell.js`). `tc:game:<id>` = one record per game, owned by that game.
+  Never write keys outside `tc:`; never share a record between games.
+- Records are `{ v, data, savedAt }`. **Changing the shape of a game's saved data = bump its
+  `version` in `gameStore(...)` and add `migrations[oldVersion]`** (pure function old → new).
+  Never rename or drop a key without a migration. Add a test in `tests/store.test.mjs` style.
+- `store.js` backs up unreadable or unmigratable records to `tc:backup:*` and never overwrites a
+  record from a newer version. Keep those guarantees.
+- The service worker must never touch localStorage; it only replaces `tc-shell-*` caches.
+- Save after every meaningful change (every move), not on unload: iOS kills PWAs without warning.
+
+## Releasing a change
+
+1. Bump `VERSION` in `site/sw.js` (semver-ish). Without it, installed phones keep the old files.
+2. Every file under `site/` must be in `ASSETS` (and each game's folder URL `games/<id>/`);
+   `tests/assets.test.mjs` fails otherwise.
+3. Installed apps show "A new version is ready" and switch when the player taps Update.
+
+## Adding a game
+
+`site/games/<id>/` (copy the structure of `doubles/`), an entry in `js/games.js`, its files in
+`sw.js` ASSETS. The page imports `../../js/store.js` and `../../js/shell.js`, calls
+`trackSession(id)` and `startShell({ beforeReload: save })`, has a back link to `../../`.
+Keep game rules in a DOM-free `logic.js` with unit tests. Give each game an original name and look.
+
+## iPhone UI
+
+Design for a 375–430 pt wide portrait screen first: `viewport-fit=cover` + `env(safe-area-inset-*)`,
+touch targets ≥ 44 px, sizes from `vw`/`dvh` with `min()`/`clamp()`, `touch-action: none` on
+swipe areas, no page scroll during play. Check both iPhone SE and Pro Max sizes.
+
+## Commands
+
+```bash
+npm install && npx playwright install webkit chromium   # once
+npm run serve        # http://localhost:8080 (no service worker) / http://127.0.0.1:8080 (with)
+npm test             # unit tests
+npm run test:e2e     # Playwright on emulated iPhone 15, WebKit + Chromium
+```
+
+On `localhost` the service worker is not registered so edits show at once; use `127.0.0.1`
+to test offline and updates.
