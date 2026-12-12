@@ -7,8 +7,10 @@ Games save as you play, work offline, and keep their saves when the app updates.
 
 ## Play on an iPhone
 
-1. Host `site/` on any static HTTPS host (GitHub Pages, Netlify, Cloudflare Pages...).
-2. Open it in Safari, tap Share, then **Add to Home Screen**.
+1. Open **https://morelcorp.ca/thecollection/** in Safari.
+2. Tap Share, then **Add to Home Screen**.
+
+Every push to `main` publishes `site/` there (GitHub Pages, `.github/workflows/pages.yml`).
 
 Saves live on the phone. Removing the app from the home screen deletes them, so use
 **Export backup** on the menu first (and **Import backup** to restore).

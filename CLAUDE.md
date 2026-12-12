@@ -2,7 +2,9 @@
 
 A library of small HTML games, installed on an iPhone as one PWA (Add to Home Screen).
 Plain HTML/CSS/ES modules in `site/`: **no build step, no runtime dependencies**. `site/` is
-the whole app; deploy it as static files over HTTPS.
+the whole app. Live at https://morelcorp.ca/thecollection/ (GitHub Pages project site of the
+public repo `MorelCorp/thecollection`): every push to `main` runs the unit tests and publishes
+`site/` (`.github/workflows/pages.yml`). A push to main is a release: bump `VERSION` first.
 
 ## Layout
 
