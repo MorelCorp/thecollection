@@ -2,10 +2,11 @@
 
 body {
   /* Height taken by everything but the board: bar, date row, tray, buttons, hint, gaps. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 360px);
-  --cell: min(calc(var(--col) / 7), calc((100vh - var(--chrome)) / 8));
-  --cell: min(calc(var(--col) / 7), calc((100dvh - var(--chrome)) / 8));
-  --unit: 15px; /* one cell of a piece in the tray */
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 360 * var(--ui));
+  --cell: min(calc(var(--avail) / 7), calc((100vh - var(--chrome)) / 8));
+  --cell: min(calc(var(--avail) / 7), calc((100dvh - var(--chrome)) / 8));
+  --boardw: calc(var(--cell) * 7);
+  --unit: calc(15 * var(--ui)); /* one cell of a piece in the tray */
   --game-accent: #ff8a3d;
   --paper: #2a2233;
 }
@@ -21,16 +22,16 @@ body {
 .datebar {
   justify-content: flex-start;
   align-items: center;
-  gap: 6px;
+  gap: calc(6 * var(--ui));
 }
 .datebar .spacer {
   flex: 1;
 }
 .datebar #prev,
 .datebar #next {
-  min-width: 40px;
-  font-size: 20px;
-  padding: 0 8px;
+  min-width: calc(40 * var(--ui));
+  font-size: calc(20 * var(--ui));
+  padding: 0 calc(8 * var(--ui));
 }
 .date-label {
   flex: 0 1 auto;
@@ -163,12 +164,12 @@ body {
 
 .tray {
   width: var(--col);
-  height: calc(var(--unit) * 5 + 22px);
+  height: calc(var(--unit) * 5 + 22 * var(--ui));
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 8px;
+  gap: calc(10 * var(--ui));
+  padding: 0 calc(8 * var(--ui));
   overflow-x: auto;
   overflow-y: hidden;
   touch-action: none; /* scrolled by hand in calendula.js: sideways = browse, up = take a piece */
@@ -183,9 +184,9 @@ body {
   flex: none;
   display: grid;
   place-items: center;
-  min-width: calc(var(--unit) * 3 + 14px);
-  height: calc(var(--unit) * 5 + 12px);
-  padding: 6px;
+  min-width: calc(var(--unit) * 3 + 14 * var(--ui));
+  height: calc(var(--unit) * 5 + 12 * var(--ui));
+  padding: calc(6 * var(--ui));
   border-radius: 12px;
 }
 .tray-item {
@@ -198,15 +199,15 @@ body {
   flex: 1;
   text-align: center;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14 * var(--ui));
 }
 
 .controls .btn {
-  min-height: 46px;
-  font-size: 20px;
+  min-height: calc(46 * var(--ui));
+  font-size: calc(20 * var(--ui));
 }
 .controls .btn span {
-  font-size: 16px;
+  font-size: calc(16 * var(--ui));
   font-weight: 700;
 }
 .controls .btn:disabled {
@@ -240,5 +241,45 @@ body {
   }
   .hint {
     display: none;
+  }
+}
+
+/* Wide screen (tablet or monitor, landscape): a left panel (title, date, tray, buttons, hint)
+   and the board filling the height on the right. */
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px) {
+  body {
+    --panel: calc(400 * var(--ui));
+    --cell: min(
+      calc((var(--avail) - var(--panel) - 24 * var(--ui)) / 7),
+      calc((100vh - var(--safe-top) - var(--safe-bottom) - 24px) / 8)
+    );
+    --cell: min(
+      calc((var(--avail) - var(--panel) - 24 * var(--ui)) / 7),
+      calc((100dvh - var(--safe-top) - var(--safe-bottom) - 24px) / 8)
+    );
+    --boardw: 0px;
+    --col: var(--panel);
+    display: grid;
+    grid-template-columns: var(--panel) calc(var(--cell) * 7);
+    grid-template-rows: auto auto auto auto auto 1fr;
+    justify-content: center;
+    align-items: start;
+    column-gap: calc(24 * var(--ui));
+  }
+  .bar,
+  .actions,
+  .tray,
+  .controls,
+  .hint {
+    grid-column: 1;
+  }
+  .play {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+  }
+  .hint {
+    display: block;
+    margin-top: calc(6 * var(--ui));
   }
 }

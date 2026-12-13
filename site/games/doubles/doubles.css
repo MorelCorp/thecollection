@@ -11,12 +11,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: calc(12 * var(--ui));
+  font-size: calc(17 * var(--ui));
   touch-action: none; /* swipes move tiles, not the page */
+  /* 1px on a phone, up to 1.5px on a tablet or monitor (same as css/game.css) */
+  --ui: clamp(1px, calc(1px + (min(100vw, 100dvh) - 430px) * 0.0007), 1.5px);
   --side: calc(var(--safe-left) + var(--safe-right) + 32px);
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 210px); /* header, actions, hint */
-  --board: min(calc(100vw - var(--side)), calc(100vh - var(--chrome)), 520px);
-  --board: min(calc(100vw - var(--side)), calc(100dvh - var(--chrome)), 520px);
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 210 * var(--ui)); /* header, actions, hint */
+  --board: min(calc(100vw - var(--side)), calc(100vh - var(--chrome)));
+  --board: min(calc(100vw - var(--side)), calc(100dvh - var(--chrome)));
   --gap: calc(var(--board) * 0.028);
   --cell: calc((var(--board) - 5 * var(--gap)) / 4);
 }
@@ -34,21 +37,21 @@ body {
     'back scores'
     'title scores';
   align-items: center;
-  column-gap: 8px;
+  column-gap: calc(8 * var(--ui));
 }
 .bar .nav {
   grid-area: back;
   justify-self: start;
 }
 .back {
-  padding-left: 10px;
-  font-size: 15px;
+  padding-left: calc(10 * var(--ui));
+  font-size: calc(15 * var(--ui));
 }
 .bar h1 {
   grid-area: title;
   color: var(--page-fg, var(--text));
-  margin: 4px 0 0;
-  font-size: clamp(26px, 8vw, 36px);
+  margin: calc(4 * var(--ui)) 0 0;
+  font-size: clamp(calc(26 * var(--ui)), 8vw, calc(36 * var(--ui)));
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -56,26 +59,26 @@ body {
   grid-area: scores;
   justify-self: end;
   display: flex;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .score-box {
   position: relative;
   display: grid;
   justify-items: center;
-  min-width: 62px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  min-width: calc(62 * var(--ui));
+  padding: calc(6 * var(--ui)) calc(10 * var(--ui));
+  border-radius: calc(12 * var(--ui));
   background: var(--surface);
 }
 .score-box .label {
-  font-size: 11px;
+  font-size: calc(11 * var(--ui));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .score-box .value {
-  font-size: 20px;
+  font-size: calc(20 * var(--ui));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -95,14 +98,14 @@ body {
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -36px);
+    transform: translate(-50%, calc(-36 * var(--ui)));
   }
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 
 .play {
@@ -266,8 +269,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 24px;
+  gap: calc(6 * var(--ui));
+  padding: calc(24 * var(--ui));
   border-radius: inherit;
   background: rgb(18 20 28 / 0.82);
   -webkit-backdrop-filter: blur(3px);
@@ -285,23 +288,23 @@ body {
 }
 .overlay-title {
   margin: 0;
-  font-size: clamp(30px, 10vw, 44px);
+  font-size: clamp(calc(30 * var(--ui)), 10vw, calc(44 * var(--ui)));
   font-weight: 800;
 }
 .overlay-text {
-  margin: 0 0 12px;
+  margin: 0 0 calc(12 * var(--ui));
   color: var(--muted);
 }
 .overlay-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: calc(10 * var(--ui));
 }
 
 .hint {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14 * var(--ui));
   text-align: center;
   color: var(--page-muted, var(--muted));
 }
@@ -319,3 +322,14 @@ body {
   z-index: -1; /* above the page colour, below everything else */
   pointer-events: none;
 }
+
+/* Buttons and help sheet scale with the screen (same as css/game.css). */
+.btn { min-height: calc(44 * var(--ui)); padding: 0 calc(16 * var(--ui)); }
+.btn-small { min-height: calc(36 * var(--ui)); padding: 0 calc(12 * var(--ui)); font-size: calc(15 * var(--ui)); }
+.back { padding-left: calc(10 * var(--ui)); }
+.help-btn { width: calc(44 * var(--ui)); height: calc(44 * var(--ui)); min-height: calc(44 * var(--ui)); padding: 0; }
+.help-btn svg { width: calc(26 * var(--ui)); height: calc(26 * var(--ui)); }
+.sheet { width: min(calc(100vw - 24px), calc(420 * var(--ui))); }
+.sheet h2 { font-size: calc(20 * var(--ui)); }
+.sheet h3 { font-size: calc(13 * var(--ui)); }
+.help-body { font-size: calc(16 * var(--ui)); }

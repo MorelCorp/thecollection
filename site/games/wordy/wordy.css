@@ -19,11 +19,14 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
+  font-size: calc(17 * var(--ui));
   height: 100vh;
   height: 100dvh;
   padding-bottom: calc(var(--safe-bottom) + 8px);
-  --col: min(100%, 500px);
+  /* 1px on a phone, up to 1.5px on a tablet or monitor (same as css/game.css) */
+  --ui: clamp(1px, calc(1px + (min(100vw, 100dvh) - 430px) * 0.0007), 1.5px);
+  --col: min(100%, calc(500px + (var(--ui) - 1px) * 1000));
 }
 
 body > * {
@@ -36,12 +39,12 @@ body > * {
   display: grid;
   grid-template-columns: 1fr auto 1fr; /* title centred */
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .tools {
   justify-self: end;
   display: flex;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .back {
   padding-left: 10px;
@@ -49,31 +52,31 @@ body > * {
 .bar h1 {
   margin: 0;
   text-align: center;
-  font-size: clamp(24px, 7vw, 30px);
+  font-size: clamp(calc(24 * var(--ui)), 7vw, calc(30 * var(--ui)));
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 .icon-btn {
-  width: 44px;
-  min-height: 44px;
+  width: calc(44 * var(--ui));
+  min-height: calc(44 * var(--ui));
   padding: 0;
 }
 .lang-btn {
-  font-size: 14px;
+  font-size: calc(14 * var(--ui));
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--accent);
 }
 .stats-lang {
-  margin: 4px 0 0;
+  margin: calc(4 * var(--ui)) 0 0;
   text-align: center;
-  font-size: 13px;
+  font-size: calc(13 * var(--ui));
   color: var(--muted);
 }
 .icon-btn svg,
 .key svg {
-  width: 22px;
-  height: 22px;
+  width: calc(22 * var(--ui));
+  height: calc(22 * var(--ui));
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -84,23 +87,23 @@ body > * {
 .datebar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .step {
-  width: 44px;
-  min-height: 44px;
+  width: calc(44 * var(--ui));
+  min-height: calc(44 * var(--ui));
   padding: 0;
-  font-size: 24px;
+  font-size: calc(24 * var(--ui));
   background: var(--surface);
 }
 .date-btn {
   flex: 1;
   display: grid;
   justify-items: center;
-  min-height: 52px;
-  padding: 4px 8px;
+  min-height: calc(52 * var(--ui));
+  padding: calc(4 * var(--ui)) calc(8 * var(--ui));
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: calc(12 * var(--ui));
   background: var(--surface);
   cursor: pointer;
   touch-action: manipulation;
@@ -109,14 +112,14 @@ body > * {
   filter: brightness(1.15);
 }
 .date-num {
-  font-size: 12px;
+  font-size: calc(12 * var(--ui));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .date-text {
-  font-size: 16px;
+  font-size: calc(16 * var(--ui));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -146,7 +149,7 @@ body > * {
 }
 .board {
   /* 5 wide, 6 high: as big as the space allows */
-  --w: min(100cqw, 100cqh * 5 / 6, 360px);
+  --w: min(100cqw, 100cqh * 5 / 6, calc(360px + (var(--ui) - 1px) * 1200));
   width: var(--w);
   display: grid;
   grid-template-rows: repeat(6, 1fr);
@@ -240,26 +243,26 @@ body > * {
 @keyframes shake {
   20%,
   60% {
-    transform: translateX(-6px);
+    transform: translateX(calc(-6 * var(--ui)));
   }
   40%,
   80% {
-    transform: translateX(6px);
+    transform: translateX(calc(6 * var(--ui)));
   }
 }
 
 .toast {
   position: absolute;
-  top: 8px;
+  top: calc(8 * var(--ui));
   left: 50%;
   z-index: 5;
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 12px;
+  padding: calc(10 * var(--ui)) calc(16 * var(--ui));
+  border-radius: calc(12 * var(--ui));
   background: var(--text);
   color: var(--bg);
   font-weight: 700;
-  font-size: 15px;
+  font-size: calc(15 * var(--ui));
   white-space: nowrap;
   transform: translate(-50%, -6px);
   opacity: 0;
@@ -275,23 +278,23 @@ body > * {
 
 .keyboard {
   display: grid;
-  gap: 7px;
+  gap: calc(7 * var(--ui));
   touch-action: manipulation;
 }
 .krow {
   display: flex;
   justify-content: center;
-  gap: 5px;
+  gap: calc(5 * var(--ui));
 }
 .key {
   flex: 1 1 0;
-  max-width: 44px;
-  height: clamp(44px, 7.2dvh, 58px);
+  max-width: calc(44 * var(--ui));
+  height: clamp(calc(44 * var(--ui)), 7.2dvh, calc(58 * var(--ui)));
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(8 * var(--ui));
   background: #4a5070;
-  font-size: 19px;
+  font-size: calc(19 * var(--ui));
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
@@ -299,8 +302,8 @@ body > * {
 }
 .key.wide {
   flex: 1.6 1 0;
-  max-width: 68px;
-  font-size: 12px;
+  max-width: calc(68 * var(--ui));
+  font-size: calc(12 * var(--ui));
 }
 .key:active {
   filter: brightness(1.3);
@@ -325,9 +328,9 @@ body > * {
 
 .result {
   display: grid;
-  gap: 4px;
+  gap: calc(4 * var(--ui));
   justify-items: center;
-  padding: 14px 16px 16px;
+  padding: calc(14 * var(--ui)) calc(16 * var(--ui)) calc(16 * var(--ui));
   border-radius: var(--radius);
   background: var(--surface);
   text-align: center;
@@ -336,23 +339,23 @@ body > * {
   margin: 0;
 }
 .result-title {
-  font-size: 22px;
+  font-size: calc(22 * var(--ui));
   font-weight: 800;
 }
 .result-text {
   color: var(--muted);
-  font-size: 15px;
+  font-size: calc(15 * var(--ui));
 }
 .result-actions {
   display: flex;
-  gap: 10px;
+  gap: calc(10 * var(--ui));
   width: 100%;
-  max-width: 320px;
+  max-width: calc(320 * var(--ui));
   margin-top: 10px;
 }
 .result-actions .btn {
   flex: 1;
-  padding: 0 10px;
+  padding: 0 calc(10 * var(--ui));
   white-space: nowrap;
 }
 
@@ -362,12 +365,12 @@ body > * {
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: calc(4 * var(--ui));
   text-align: center;
 }
 .cal-dow {
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: calc(12 * var(--ui));
   font-weight: 700;
   color: var(--muted);
 }
@@ -378,9 +381,9 @@ body > * {
   place-items: center;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 10px;
+  border-radius: calc(10 * var(--ui));
   background: var(--surface-2);
-  font-size: 16px;
+  font-size: calc(16 * var(--ui));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -415,20 +418,20 @@ span.cal-day {
 .cal-legend {
   display: flex;
   justify-content: center;
-  gap: 14px;
-  margin: 12px 0 0;
-  font-size: 13px;
+  gap: calc(14 * var(--ui));
+  margin: calc(12 * var(--ui)) 0 0;
+  font-size: calc(13 * var(--ui));
   color: var(--muted);
 }
 .cal-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: calc(5 * var(--ui));
 }
 .swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: calc(12 * var(--ui));
+  height: calc(12 * var(--ui));
+  border-radius: calc(3 * var(--ui));
 }
 .swatch.won {
   background: var(--right);
@@ -443,7 +446,7 @@ span.cal-day {
 .stat-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: calc(6 * var(--ui));
   margin-top: 12px;
   text-align: center;
 }
@@ -451,30 +454,30 @@ span.cal-day {
   display: grid;
 }
 .stat-n {
-  font-size: 28px;
+  font-size: calc(28 * var(--ui));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .stat-l {
-  font-size: 12px;
+  font-size: calc(12 * var(--ui));
   color: var(--muted);
 }
 .dist {
   display: grid;
-  gap: 5px;
+  gap: calc(5 * var(--ui));
 }
 .dist-row {
   display: grid;
-  grid-template-columns: 14px 1fr;
+  grid-template-columns: calc(14 * var(--ui)) 1fr;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
   font-weight: 700;
-  font-size: 14px;
+  font-size: calc(14 * var(--ui));
 }
 .dist-bar {
   width: var(--w);
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: calc(2 * var(--ui)) calc(8 * var(--ui));
+  border-radius: calc(4 * var(--ui));
   background: var(--miss);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -487,13 +490,13 @@ span.cal-day {
 
 .ex-row {
   display: flex;
-  gap: 5px;
-  margin: 12px 0 4px;
+  gap: calc(5 * var(--ui));
+  margin: calc(12 * var(--ui)) 0 calc(4 * var(--ui));
 }
 .ex-row .tile {
-  width: 40px;
-  font-size: 22px;
-  border-radius: 8px;
+  width: calc(40 * var(--ui));
+  font-size: calc(22 * var(--ui));
+  border-radius: calc(8 * var(--ui));
 }
 .ex-row .tile:not([data-mark]) {
   border-color: #59607d;
@@ -503,10 +506,10 @@ span.cal-day {
 }
 .help-body .cal-day {
   display: inline-grid;
-  width: 30px;
-  min-width: 30px;
-  margin: 0 2px;
-  font-size: 14px;
+  width: calc(30 * var(--ui));
+  min-width: calc(30 * var(--ui));
+  margin: 0 calc(2 * var(--ui));
+  font-size: calc(14 * var(--ui));
   vertical-align: middle;
   cursor: default;
 }
@@ -516,4 +519,38 @@ span.cal-day {
   .row {
     animation: none !important;
   }
+}
+
+/* Buttons and help sheet scale with the screen (same as css/game.css). */
+.btn { min-height: calc(44 * var(--ui)); padding: 0 calc(16 * var(--ui)); }
+.btn-small { min-height: calc(36 * var(--ui)); padding: 0 calc(12 * var(--ui)); font-size: calc(15 * var(--ui)); }
+.back { padding-left: calc(10 * var(--ui)); }
+.icon-btn, .step { min-height: calc(44 * var(--ui)); padding: 0; }
+.help-btn { width: calc(44 * var(--ui)); height: calc(44 * var(--ui)); min-height: calc(44 * var(--ui)); padding: 0; }
+.help-btn svg { width: calc(26 * var(--ui)); height: calc(26 * var(--ui)); }
+.result-actions .btn { padding: 0 calc(10 * var(--ui)); }
+.sheet { width: min(calc(100vw - 24px), calc(420 * var(--ui))); }
+.sheet h2 { font-size: calc(20 * var(--ui)); }
+.sheet h3 { font-size: calc(13 * var(--ui)); }
+.help-body { font-size: calc(16 * var(--ui)); }
+
+/* Wide landscape (tablet, monitor): the grid on the left takes the full height,
+   the keyboard (or the result) on the right. */
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(440 * var(--ui));
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'bar bar' 'date date' 'play kb';
+    column-gap: calc(24 * var(--ui));
+    justify-items: stretch;
+    align-items: stretch;
+  }
+  body > * { width: auto; }
+  .bar { grid-area: bar; }
+  .datebar { grid-area: date; justify-self: center; width: min(100%, calc(560 * var(--ui))); }
+  .play { grid-area: play; }
+  .keyboard, .result { grid-area: kb; align-self: center; }
+  .key { height: calc(64 * var(--ui)); }
+  .key.wide { max-width: calc(80 * var(--ui)); }
 }

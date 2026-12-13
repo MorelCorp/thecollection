@@ -2,9 +2,10 @@
 
 body {
   /* Height taken by everything but the board: bar, actions, hint, gaps, safe areas. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 190px);
-  --board: min(var(--col), calc(100vh - var(--chrome)));
-  --board: min(var(--col), calc(100dvh - var(--chrome)));
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 190 * var(--ui));
+  --board: min(var(--avail), calc(100vh - var(--chrome)));
+  --board: min(var(--avail), calc(100dvh - var(--chrome)));
+  --boardw: var(--board); /* the chrome rows (bar, buttons, hint) take the board's width */
   --game-accent: __COLOR__;
 }
 

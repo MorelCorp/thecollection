@@ -2,15 +2,16 @@
 
 body {
   /* Height taken by everything but the well: bar, actions, controls, hint, gaps, safe areas. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 262px);
-  --cell: min(calc((var(--col) - 10px) / 14), calc((100vh - var(--chrome)) / 20));
-  --cell: min(calc((var(--col) - 10px) / 14), calc((100dvh - var(--chrome)) / 20));
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 262 * var(--ui));
+  --cell: min(calc((var(--avail) - 10 * var(--ui)) / 14), calc((100vh - var(--chrome)) / 20));
+  --cell: min(calc((var(--avail) - 10 * var(--ui)) / 14), calc((100dvh - var(--chrome)) / 20));
+  --boardw: calc(var(--cell) * 14 + 10 * var(--ui));
   --game-accent: #2ec4b6;
 }
 
 .stage {
   display: flex;
-  gap: 10px;
+  gap: calc(10 * var(--ui));
   align-items: flex-start;
 }
 
@@ -31,32 +32,32 @@ body {
   padding: 16px;
 }
 .board .overlay-title {
-  font-size: clamp(24px, 8vw, 34px);
+  font-size: clamp(calc(24 * var(--ui)), 8vw, calc(34 * var(--ui)));
 }
 
 .side {
   width: calc(var(--cell) * 4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .panel {
   display: grid;
   justify-items: center;
   gap: 2px;
-  padding: 6px 4px;
-  border-radius: 12px;
+  padding: calc(6 * var(--ui)) calc(4 * var(--ui));
+  border-radius: calc(12 * var(--ui));
   background: var(--surface);
 }
 .panel .label {
-  font-size: 11px;
+  font-size: calc(11 * var(--ui));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .panel .value {
-  font-size: 20px;
+  font-size: calc(20 * var(--ui));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -66,7 +67,7 @@ body {
 }
 
 .controls .btn {
-  font-size: 22px;
+  font-size: calc(22 * var(--ui));
 }
 .controls #c-drop {
   background: var(--game-accent);

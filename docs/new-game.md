@@ -95,21 +95,37 @@ redraw on `resize`.
 .hint      one muted line
 ```
 
-Size the board in `<id>.css` from `--col` (column width) and the height left: set `--chrome`
-to the height of everything but the board. For a board that is taller than wide, e.g. 10×20:
+Phone, tablet and monitor share the same rules. `game.css` defines `--ui` (1px on a phone,
+up to 1.5px on a big screen) and scales its own text, buttons and gaps with it. In `<id>.css`:
+
+- write your own UI lengths as `calc(14 * var(--ui))`, not `14px`;
+- size the board from `--avail` (width available) and the height left: set `--chrome` to the
+  height of everything but the board, in `calc(N * var(--ui))`;
+- set `--boardw` to the board's width (with its side panel). The chrome rows (`--col`) take
+  that width, so the page reads as one column that matches the board.
+
+For a board taller than wide, e.g. 10×20:
 
 ```css
-body { --chrome: calc(var(--safe-top) + var(--safe-bottom) + 250px);
-       --cell: min(calc(var(--col) / 10), calc((100dvh - var(--chrome)) / 20)); }
+body { --chrome: calc(var(--safe-top) + var(--safe-bottom) + 250 * var(--ui));
+       --cell: min(calc(var(--avail) / 10), calc((100dvh - var(--chrome)) / 20));
+       --boardw: calc(var(--cell) * 10); }
 .board { width: calc(var(--cell) * 10); height: calc(var(--cell) * 20); }
 ```
+
+If the board plus its tray or controls cannot fill a landscape tablet or monitor, rearrange
+them in a `@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px)`
+block (Décuple puts its tray beside the board; Calendula a left panel). Mark the main play
+element with `data-board`. No CSS `zoom`, no length divided by a length (Safari).
 
 Base colours (`css/base.css`): `--bg #12141c`, `--surface #1d2030`, `--surface-2 #272b3e`,
 `--line`, `--text`, `--muted`, `--accent #7b8cff`, `--radius 16px`. Classes: `.btn`,
 `.btn-primary`, `.btn-small`, `.sheet` (a `<dialog>`).
 
 The `--chrome` value is a guess: the e2e smoke test (`tests/e2e/games.spec.js`) fails if the page
-scrolls on an iPhone 15. Also check an iPhone SE (375×667) by hand in the dev tools: French
+scrolls, if `[data-board]` is not on screen, or, on an iPad (portrait, landscape) and a 1920×1080
+monitor, if the board fills less than 60% of the width or height or the title (< 40px) and hint
+(< 16px) stay phone-sized. Also check an iPhone SE (375×667) by hand in the dev tools: French
 labels are long, so look for buttons that wrap ("Nouvelle partie") and overlay titles that
 take two lines.
 

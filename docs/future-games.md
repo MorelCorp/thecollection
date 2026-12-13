@@ -99,7 +99,7 @@ A `ready` idea is the brief: the supervising session hands it to the `game-coder
 
 Work on the app itself (menu, shell, kit), not a single game. Same statuses as above.
 
-### Every screen size — `ready`
+### Every screen size — `done`
 - **Goal:** every game and the menu work well on a large tablet (iPad Pro, Android tablet;
   portrait and landscape) and a 1920×1080 monitor, not only on an iPhone. Rule in AGENTS.md,
   "Screens".
@@ -111,7 +111,7 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   (3) per-game CSS (Formes, Trios, Décuple, Calendula), then Doubles and Wordy (own layouts;
   Wordy's keyboard); (4) menu: more icon columns on wide screens. Two coder briefs: 1–2, then 3–4.
 
-### Splash screen — `idea`
+### Splash screen — `ready`
 - **What:** shown when the app opens. Big text filling the whole screen, one syllable per line:
 
   ```
@@ -126,11 +126,13 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   The last line is smaller than the title; the number is the number of games
   (`GAMES.length`), so it updates by itself ("7-en-1" when a seventh game ships).
 - **Background:** a grid; every game's icon is a square that rolls from cell to cell across it.
-- **Timing:** never blocks the player more than 1 second: it goes to the menu by itself after
-  at most 1 s, and a tap/click anywhere goes there at once.
+- **Timing:** it never locks the player: a tap, click or key anywhere goes to the menu at once,
+  from the first frame. Without a tap, it goes to the menu by itself after about 1 s.
 - **Screens:** designed on a phone first, must also fill a tablet and a monitor.
-- **Open questions:** shown at every app launch or only on a cold start (not when coming back
-  from a game with "‹ Jeux")? Respect `prefers-reduced-motion` (no rolling, just fade)?
+- **When:** only when the app launches, never when coming back to the menu from a game
+  ("‹ Jeux"). E.g. a `tc:splash-seen` flag in `sessionStorage` (cleared when iOS kills the app),
+  not in localStorage.
+- **Motion:** same animation for everyone (no `prefers-reduced-motion` variant, JF's call).
 
 ### Menu: new games showcase, sort by date — `idea`
 - **What:** a "Nouveautés" showcase at the top of the menu for recently added games, and a way

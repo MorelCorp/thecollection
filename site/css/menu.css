@@ -1,20 +1,40 @@
 /* The Collection: game menu. */
 
 body {
+  /* 1px on a phone, up to 1.5px on a tablet or monitor (same as css/game.css) */
+  --ui: clamp(1px, calc(1px + (min(100vw, 100dvh) - 430px) * 0.0007), 1.5px);
   max-width: 640px;
   margin: 0 auto;
+  font-size: calc(17 * var(--ui));
+}
+/* Tablet and monitor: use the whole width; the game list gets several columns. */
+@media (min-width: 700px) and (min-height: 600px) {
+  body {
+    max-width: none;
+    padding-left: calc(var(--safe-left) + 32px);
+    padding-right: calc(var(--safe-right) + 32px);
+  }
+  .top-games {
+    max-width: calc(620 * var(--ui));
+  }
+  .game-list {
+    grid-template-columns: repeat(auto-fill, minmax(calc(300 * var(--ui)), 1fr));
+  }
+  .saves {
+    max-width: calc(640 * var(--ui));
+  }
 }
 
 .menu-header h1 {
-  margin: 8px 0 20px;
-  font-size: clamp(30px, 9vw, 40px);
+  margin: calc(8 * var(--ui)) 0 calc(20 * var(--ui));
+  font-size: clamp(calc(30 * var(--ui)), 9vw, calc(40 * var(--ui)));
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .section-title {
-  margin: 28px 0 12px;
-  font-size: 13px;
+  margin: calc(28 * var(--ui)) 0 calc(12 * var(--ui));
+  font-size: calc(13 * var(--ui));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -25,13 +45,13 @@ body {
 .top-games {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 4vw, 20px);
+  gap: clamp(calc(12 * var(--ui)), 4vw, calc(20 * var(--ui)));
 }
 .top-game {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
   text-decoration: none;
   touch-action: manipulation;
 }
@@ -46,13 +66,13 @@ body {
   transform: scale(0.94);
 }
 .top-game .name {
-  font-size: 15px;
+  font-size: calc(15 * var(--ui));
   font-weight: 600;
   text-align: center;
 }
 .top-game .plays {
   margin-top: -6px;
-  font-size: 12px;
+  font-size: calc(12 * var(--ui));
   color: var(--muted);
 }
 
@@ -62,13 +82,13 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: calc(8 * var(--ui));
 }
 .game-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px;
+  gap: calc(14 * var(--ui));
+  padding: calc(10 * var(--ui));
   border-radius: var(--radius);
   background: var(--surface);
   text-decoration: none;
@@ -78,45 +98,50 @@ body {
   background: var(--surface-2);
 }
 .game-row img {
-  width: 56px;
-  height: 56px;
+  width: calc(56 * var(--ui));
+  height: calc(56 * var(--ui));
   flex: none;
-  border-radius: 13px;
+  border-radius: calc(13 * var(--ui));
 }
 .game-row .text {
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: calc(2 * var(--ui));
 }
 .game-row .name {
   font-weight: 700;
 }
 .game-row .tagline,
 .game-row .stats {
-  font-size: 14px;
+  font-size: calc(14 * var(--ui));
   color: var(--muted);
 }
 .game-row .chevron {
   margin-left: auto;
   color: var(--muted);
-  font-size: 24px;
+  font-size: calc(24 * var(--ui));
 }
 
 .saves {
-  margin-top: 36px;
-  padding-bottom: 72px; /* room for the update bar */
+  margin-top: calc(36 * var(--ui));
+  padding-bottom: calc(72 * var(--ui)); /* room for the update bar */
 }
 .note {
-  margin: 0 0 12px;
-  font-size: 14px;
+  margin: 0 0 calc(12 * var(--ui));
+  font-size: calc(14 * var(--ui));
   color: var(--muted);
 }
 .saves-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(10 * var(--ui));
 }
 .version {
-  margin-top: 16px;
-  font-size: 12px;
+  margin-top: calc(16 * var(--ui));
+  font-size: calc(12 * var(--ui));
+}
+
+.btn {
+  min-height: calc(44 * var(--ui));
+  padding: 0 calc(16 * var(--ui));
 }

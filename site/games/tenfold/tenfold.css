@@ -2,13 +2,16 @@
 
 body {
   /* Height taken by everything but the board and the tray: bar, actions, hint, gaps, safe areas. */
-  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 200px);
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 200 * var(--ui));
   /* The board is 11.12 cells wide (10 cells, 9 gaps, padding); board + tray is 14.8 cells high. */
-  --cell: min(calc(var(--col) / 11.12), calc((100vh - var(--chrome)) / 14.8));
-  --cell: min(calc(var(--col) / 11.12), calc((100dvh - var(--chrome)) / 14.8));
+  --cell: min(calc(var(--avail) / 11.12), calc((100vh - var(--chrome)) / 14.8));
+  --cell: min(calc(var(--avail) / 11.12), calc((100dvh - var(--chrome)) / 14.8));
+  --boardw: calc(var(--cell) * 11.12);
   --gap: calc(var(--cell) * 0.08);
   --pad: calc(var(--cell) * 0.2);
   --mini: calc(var(--cell) * 0.5);
+  --trayw: calc(var(--cell) * 11.12);
+  --trayh: calc(var(--cell) * 3.1);
   --game-accent: #ff8c42;
 
   --k1: #b48cff;
@@ -120,8 +123,30 @@ body {
 .tray {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  width: calc(var(--cell) * 11.12);
-  height: calc(var(--cell) * 3.1);
+  width: var(--trayw);
+  height: var(--trayh);
+}
+
+/* Wide screen (tablet or monitor, landscape): the tray stands beside the board, so the board
+   gets the whole height. */
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px) {
+  body {
+    --chrome: calc(var(--safe-top) + var(--safe-bottom) + 190 * var(--ui));
+    --cell: min(calc((var(--avail) - 24 * var(--ui)) / 14.9), calc((100vh - var(--chrome)) / 11.12));
+    --cell: min(calc((var(--avail) - 24 * var(--ui)) / 14.9), calc((100dvh - var(--chrome)) / 11.12));
+    --boardw: calc(var(--cell) * 14.9 + 24 * var(--ui));
+    --mini: calc(var(--cell) * 0.6);
+    --trayw: calc(var(--cell) * 3.4);
+    --trayh: calc(var(--cell) * 11.12);
+  }
+  .play {
+    flex-direction: row;
+    gap: calc(24 * var(--ui));
+  }
+  .tray {
+    grid-template-columns: none;
+    grid-template-rows: repeat(3, 1fr);
+  }
 }
 .slot {
   display: flex;
