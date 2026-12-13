@@ -120,3 +120,24 @@ test('a saved board comes back', async ({ page }) => {
   await expect(page.locator('#pieces .piece')).toHaveCount(1);
   await expect(page.locator('#time')).toHaveText(/^1:0\d$/);
 });
+
+test.describe('wide screen (tray beside the board)', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test('every piece is in view, and a sideways drag towards the board takes it', async ({ page }) => {
+    await open(page);
+    const tray = await page.locator('#tray').boundingBox();
+    const board = await page.locator('#board').boundingBox();
+    expect(board.x).toBeGreaterThan(tray.x + tray.width - 1); // board on the right
+    const items = page.locator('#tray .tray-item');
+    for (let k = 0; k < 10; k++) {
+      const b = await items.nth(k).boundingBox();
+      expect(b.x + b.width).toBeLessThanOrEqual(tray.x + tray.width + 1);
+    }
+    const item = await items.nth(2).boundingBox();
+    // Straight to the right, at the item's height: no upward motion at all.
+    const y = Math.min(board.y + board.height / 2, item.y + item.height / 2);
+    await dragBy(page, { ...item, y: y - item.height / 2 }, board.x + board.width / 2 - (item.x + item.width / 2), 0);
+    await expect(page.locator('#pieces .piece')).toHaveCount(1);
+  });
+});

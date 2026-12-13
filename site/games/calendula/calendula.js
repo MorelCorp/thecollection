@@ -300,8 +300,9 @@ function hint() {
 
 // ---- Dragging ------------------------------------------------------------------
 //
-// Tray (a carousel): a sideways drag scrolls it, with a mouse too; a drag upward takes
-// the piece under the finger, and so does a scroll that heads up out of the tray.
+// Tray (a carousel): a sideways drag scrolls it, with a mouse too; any other drag takes
+// the piece under the finger, and so does a scroll that leaves the tray towards the board.
+// When every piece fits (wide screens wrap the tray in rows), any drag takes the piece.
 // Board: drag a piece to move it. A dragged piece lands where it is shown when let go: on
 // the board if any of its cells is over the board, else back in the tray. Dragging a piece
 // selects it.
@@ -411,6 +412,18 @@ function glideTray(v) {
   if (Math.abs(v) > 0.1) glide = requestAnimationFrame(step);
 }
 
+/** Is the pointer out of the tray, on the side where the board is? */
+function towardsBoard(e) {
+  const t = tray.getBoundingClientRect();
+  const b = board.getBoundingClientRect();
+  const M = 6;
+  if (b.bottom <= t.top) return e.clientY < t.top - M;
+  if (b.top >= t.bottom) return e.clientY > t.bottom + M;
+  if (b.left >= t.right) return e.clientX > t.right + M;
+  if (b.right <= t.left) return e.clientX < t.left - M;
+  return false;
+}
+
 function onMove(e) {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.started) {
@@ -418,15 +431,16 @@ function onMove(e) {
     const dy = e.clientY - drag.y0;
     if (!drag.scroll) {
       if (Math.hypot(dx, dy) < START) return;
-      if (drag.from === 'tray' && (Math.abs(dx) > Math.abs(dy) || drag.i === null)) {
+      const scrolls = tray.scrollWidth > tray.clientWidth + 1;
+      if (drag.from === 'tray' && (drag.i === null || (scrolls && Math.abs(dx) > Math.abs(dy)))) {
         drag.scroll = true;
         drag.left0 = tray.scrollLeft;
         drag.x0 = e.clientX;
       } else return startDrag(e);
     }
     scrollTray(e);
-    // A scroll that heads up out of the tray takes the piece it started on.
-    if (drag.i !== null && e.clientY < tray.getBoundingClientRect().top - 6) startDrag(e);
+    // A scroll that leaves the tray towards the board takes the piece it started on.
+    if (drag.i !== null && towardsBoard(e)) startDrag(e);
     return;
   }
   moveDrag(e);

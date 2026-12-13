@@ -282,4 +282,14 @@ body {
     display: block;
     margin-top: calc(6 * var(--ui));
   }
+  /* Room to spare: every piece in view, in rows, so any drag takes a piece. */
+  .tray {
+    height: auto;
+    min-height: calc(var(--unit) * 5 + 22 * var(--ui));
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    padding: calc(6 * var(--ui)) calc(8 * var(--ui));
+    overflow: visible;
+  }
 }
