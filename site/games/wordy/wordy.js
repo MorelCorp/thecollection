@@ -254,18 +254,6 @@ function untilMidnight() {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`;
 }
 
-$('share').addEventListener('click', async () => {
-  const text = W.shareText(current, guesses(), lang());
-  try {
-    if (navigator.share) await navigator.share({ text });
-    else {
-      await navigator.clipboard.writeText(text);
-      toast('Copié dans le presse-papiers');
-    }
-  } catch (e) {
-    if (e?.name !== 'AbortError') toast('Impossible de partager');
-  }
-});
 $('other-day').addEventListener('click', () => openCalendar());
 
 // ---- Date -----------------------------------------------------------------------------

@@ -158,16 +158,6 @@ test('stats: wins, distribution and streaks of solved days', () => {
   assert.equal(W.dayResult(days, '2026-05-06'), null);
   assert.equal(W.stats(days, '2026-12-14').streak, 0);
 });
-
-test('share text shows the grid, not the word', () => {
-  const a = W.answerFor('2026-01-01');
-  const text = W.shareText('2026-01-01', ['crane', a]);
-  assert.match(text, /^Wordy EN #1 2\/6\n/);
-  assert.match(W.shareText('2026-01-01', [W.answerFor('2026-01-01', 'fr')], 'fr'), /^Wordy FR #1 1\/6\n/);
-  assert.ok(!text.toLowerCase().includes(a));
-  assert.equal(text.split('\n')[2], '🟦🟦🟦🟦🟦');
-});
-
 test('letters in their right spot are kept for the next row', () => {
   const locked = W.lockedLetters(['crane', 'slate'], 'stale');
   assert.deepEqual(locked, ['s', null, 'a', null, 'e']);

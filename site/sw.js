@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.11.1';
+const VERSION = '0.11.2';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [

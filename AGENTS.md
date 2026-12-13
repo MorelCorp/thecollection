@@ -62,6 +62,10 @@ reorder or remove a released layout or renumber kinds: add a new layout instead.
 `site/games/quebec/logic.js` (and the order of each type's `features`) are in the saves (stack,
 placed tiles, habitants). Never rename, reorder or remove them: add a new letter instead.
 
+**No social features.** No "Partager" button, share text, leaderboard or account in any game:
+the social side happens in person ("t’as essayé le Wordy aujourd’hui?"). (Sharing a backup
+file from the menu is not social and stays.)
+
 ## Saves: rules that keep player data safe
 
 - Storage is localStorage, prefix `tc:`. `tc:meta` = general info on all games (plays, time,

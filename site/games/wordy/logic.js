@@ -234,14 +234,3 @@ export function stats(days, today, lang = 'en') {
   }
   return { played, won, winPct: played ? Math.round((100 * won) / played) : 0, streak, maxStreak, dist };
 }
-
-const SQUARE = { right: '🟦', near: '🟧', miss: '⬛' };
-
-/** Text to share a finished puzzle, without giving the word away. */
-export function shareText(key, guesses, lang = 'en') {
-  const answer = answerFor(key, lang);
-  const r = status(guesses, answer);
-  const tries = r === 'won' ? guesses.length : 'X';
-  const grid = guesses.map((g) => score(g, answer).map((m) => SQUARE[m]).join('')).join('\n');
-  return `Wordy ${lang.toUpperCase()} #${puzzleNumber(key)} ${tries}/${TRIES}\n${grid}`;
-}
