@@ -1,0 +1,189 @@
+/* Tenfold: page layout is in css/game.css; this file is the board and the game's own look. */
+
+body {
+  /* Height taken by everything but the board and the tray: bar, actions, hint, gaps, safe areas. */
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 200px);
+  /* The board is 11.12 cells wide (10 cells, 9 gaps, padding); board + tray is 14.8 cells high. */
+  --cell: min(calc(var(--col) / 11.12), calc((100vh - var(--chrome)) / 14.8));
+  --cell: min(calc(var(--col) / 11.12), calc((100dvh - var(--chrome)) / 14.8));
+  --gap: calc(var(--cell) * 0.08);
+  --pad: calc(var(--cell) * 0.2);
+  --mini: calc(var(--cell) * 0.5);
+  --game-accent: #ff8c42;
+
+  --k1: #b48cff;
+  --k2: #5aa9ff;
+  --k3: #3fd0c9;
+  --k4: #8ed96b;
+  --k5: #ff6b6b;
+  --k6: #ffc145;
+  --k7: #ff7eb6;
+  --k8: #ff8c42;
+  --k9: #7d8bff;
+}
+.c1 { --fill: var(--k1); }
+.c2 { --fill: var(--k2); }
+.c3 { --fill: var(--k3); }
+.c4 { --fill: var(--k4); }
+.c5 { --fill: var(--k5); }
+.c6 { --fill: var(--k6); }
+.c7 { --fill: var(--k7); }
+.c8 { --fill: var(--k8); }
+.c9 { --fill: var(--k9); }
+
+.score-add {
+  color: var(--game-accent);
+}
+
+.play {
+  flex-direction: column;
+  gap: calc(var(--cell) * 0.4);
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: var(--gap);
+  padding: var(--pad);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cell {
+  position: relative;
+  border-radius: calc(var(--cell) * 0.2);
+  background: var(--surface-2);
+}
+
+/* A filled square: the board's, the tray's and the dragged piece's. */
+.cell.filled,
+.pcell {
+  background: var(--fill);
+  box-shadow:
+    inset 0 calc(var(--sq) * -0.09) 0 rgb(0 0 0 / 0.22),
+    inset 0 calc(var(--sq) * 0.07) 0 rgb(255 255 255 / 0.2);
+}
+.cell {
+  --sq: var(--cell);
+}
+
+/* Where the dragged piece would land, and the lines it would clear. */
+.cell.g {
+  background: color-mix(in srgb, var(--gc) 45%, var(--surface-2));
+}
+.cell.bad {
+  background: color-mix(in srgb, #ff4d4d 40%, var(--surface-2));
+}
+.cell.hot {
+  --fill: var(--gc);
+  background: var(--gc);
+  box-shadow: 0 0 calc(var(--cell) * 0.35) color-mix(in srgb, var(--gc) 60%, transparent);
+}
+
+.cell.drop {
+  animation: tf-drop 0.18s ease-out;
+}
+@keyframes tf-drop {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+/* A cleared square bursts away. */
+.cell.pop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--popc);
+  animation: tf-pop 0.42s ease-in var(--d, 0s) both;
+}
+@keyframes tf-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.15);
+    opacity: 1;
+    filter: brightness(1.4);
+  }
+  100% {
+    transform: scale(0.1) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+/* The tray: three pieces under the board. */
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: calc(var(--cell) * 11.12);
+  height: calc(var(--cell) * 3.1);
+}
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  touch-action: none;
+  cursor: grab;
+  transition: background-color 0.15s;
+}
+.slot.picked {
+  background: var(--surface);
+}
+.slot.lifted .piece {
+  opacity: 0;
+}
+.slot.nofit .piece {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+
+.piece {
+  display: grid;
+  gap: calc(var(--pc) * 0.08);
+  --sq: var(--pc);
+}
+.slot .piece {
+  --pc: var(--mini);
+  transition: opacity 0.15s;
+}
+.pcell {
+  width: var(--pc);
+  height: var(--pc);
+  border-radius: calc(var(--pc) * 0.2);
+}
+.slot.deal .piece {
+  animation: tf-deal 0.3s ease-out both;
+}
+.slot.deal:nth-child(2) .piece {
+  animation-delay: 0.06s;
+}
+.slot.deal:nth-child(3) .piece {
+  animation-delay: 0.12s;
+}
+@keyframes tf-deal {
+  from {
+    opacity: 0;
+    transform: translateY(30%) scale(0.6);
+  }
+}
+
+/* The piece under the finger, at board size. */
+.piece.float {
+  --pc: var(--cell);
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
+}
+.piece.float.back {
+  transition: transform 0.18s ease-out, opacity 0.18s;
+  opacity: 0;
+}

@@ -31,4 +31,11 @@ export const GAMES = [
     path: 'games/trios/',
     icon: 'games/trios/icon.svg',
   },
+  {
+    id: 'tenfold',
+    title: 'Tenfold',
+    tagline: 'Place three pieces at a time on a 10×10 grid. Fill rows and columns to clear them.',
+    path: 'games/tenfold/',
+    icon: 'games/tenfold/icon.svg',
+  },
 ];

@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [
@@ -58,6 +58,12 @@ const ASSETS = [
   'games/trios/logic.js',
   'games/trios/trios.css',
   'games/trios/trios.js',
+  'games/tenfold/',
+  'games/tenfold/icon.svg',
+  'games/tenfold/index.html',
+  'games/tenfold/logic.js',
+  'games/tenfold/tenfold.css',
+  'games/tenfold/tenfold.js',
 ];
 
 self.addEventListener('install', (event) => {
