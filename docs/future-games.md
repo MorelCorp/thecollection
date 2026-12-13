@@ -85,7 +85,7 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   (`GAMES.length`), so it updates by itself ("7-en-1" when a seventh game ships).
 - **Background:** a grid; every game's icon is a square that rolls from cell to cell across it.
 - **Timing:** it never locks the player: a tap, click or key anywhere goes to the menu at once,
-  from the first frame. Without a tap, it goes to the menu by itself after about 1 s.
+  from the first frame. Without a tap it stays (a "Touchez pour commencer" hint fades in).
 - **Screens:** designed on a phone first, must also fill a tablet and a monitor.
 - **When:** only when the app launches, never when coming back to the menu from a game
   ("‹ Jeux"). E.g. a `tc:splash-seen` flag in `sessionStorage` (cleared when iOS kills the app),

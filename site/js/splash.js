@@ -1,11 +1,10 @@
 // Launch splash: see css/splash.css. The inline script in index.html decides whether it is
-// shown (html.splash-on, once per session). Any tap or key dismisses it; otherwise it leaves
-// by itself after ~1 s. It never touches the menu, which renders underneath at once.
+// shown (html.splash-on, once per session). It stays until a tap, click or key dismisses it.
+// It never touches the menu, which renders underneath at once.
 
 import { GAMES } from './games.js';
 
 const root = document.getElementById('splash');
-const SHOW_MS = 1000;
 const FADE_MS = 180;
 
 if (root && document.documentElement.classList.contains('splash-on')) start(root);
@@ -51,7 +50,6 @@ function start(el) {
   addEventListener('pointerdown', onDown, true);
   addEventListener('keydown', onKey, true);
   addEventListener('click', onClick, true);
-  timers.add(setTimeout(() => dismiss(false), SHOW_MS));
 
   // ---- grid ----
   const W = innerWidth;

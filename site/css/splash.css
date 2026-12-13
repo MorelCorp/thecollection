@@ -94,3 +94,23 @@ html.splash-on #splash {
   color: var(--accent);
   text-transform: none;
 }
+
+/* Appears after a moment: the splash waits for a tap. */
+#splash .hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + clamp(16px, 4dvh, 48px));
+  text-align: center;
+  font-size: clamp(15px, 2.2vmin, 26px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted, #9aa0b8);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  animation: splash-hint 1.6s ease-in-out 1.2s infinite alternate;
+}
+@keyframes splash-hint {
+  from { opacity: 0.25; }
+  to { opacity: 0.9; }
+}

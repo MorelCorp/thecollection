@@ -49,16 +49,22 @@ test('splash: a key dismisses it', async ({ page }) => {
   await expect(page.locator('#splash')).toHaveCount(0, { timeout: 1000 });
 });
 
-test('splash: leaves by itself within ~1.5 s', async ({ page }) => {
+test('splash: stays until the player taps', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#splash')).toBeVisible();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 1800 });
+  await page.waitForTimeout(2500);
+  await expect(page.locator('#splash')).toBeVisible();
+  await expect(page.locator('#splash .hint')).toHaveText('Touchez pour commencer');
+  await page.mouse.click(10, 10);
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 1000 });
   await expect(page.locator('.game-row').first()).toBeVisible();
 });
 
 test('splash: not shown again on reload or after visiting a game', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 1800 });
+  await expect(page.locator('#splash')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 1000 });
   await page.reload();
   await expect(page.locator('.game-row').first()).toBeVisible();
   await expect(page.locator('#splash')).toHaveCount(0);
