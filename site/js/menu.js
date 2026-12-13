@@ -1,7 +1,7 @@
 // La Collection: menu page. Big icons for the 3 most played games, then all games.
 
 import { GAMES } from './games.js';
-import { meta, rankGames, exportAll, importAll } from './store.js';
+import { meta, prefs, rankGames, exportAll, importAll } from './store.js';
 import { startShell, appVersion } from './shell.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -20,18 +20,30 @@ function timeLabel(ms) {
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
 }
 
+const STAR = 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z';
+
 function render() {
   const stats = meta.all();
   const ranked = rankGames(GAMES, stats);
   const anyPlayed = ranked.some((g) => stats[g.id]?.plays > 0);
+  // Favourites in the order they were added; ids of removed games are ignored.
+  const favIds = prefs.favorites();
+  const favs = [...new Set(favIds)].map((id) => GAMES.find((g) => g.id === id)).filter(Boolean);
 
-  $('#top-title').textContent = anyPlayed ? 'Les plus joués' : 'Pour commencer';
-  $('#top').innerHTML = ranked
-    .slice(0, 3)
+  $('#bars').innerHTML = GAMES.map((g) => `<i style="--c:${g.color}"></i>`).join('');
+  $('#count').textContent = `${GAMES.length} jeux`;
+
+  const title = $('#top-title');
+  if (favs.length) {
+    title.innerHTML = `<svg class="fav-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}"/></svg><span>Favoris</span>`;
+  } else {
+    title.textContent = anyPlayed ? 'Les plus joués' : 'Pour commencer';
+  }
+  $('#top').innerHTML = (favs.length ? favs : ranked.slice(0, 3))
     .map((g) => {
       const plays = stats[g.id]?.plays ?? 0;
-      return `<a class="top-game" href="${g.path}">
-        <img src="${g.icon}" alt="" />
+      return `<a class="top-game" href="${g.path}" style="--c:${g.color}">
+        <span class="tile"><img src="${g.icon}" alt="" /></span>
         <span class="name">${esc(g.title)}</span>
         <span class="plays">${playsLabel(plays)}</span>
       </a>`;
@@ -41,17 +53,32 @@ function render() {
   $('#all').innerHTML = GAMES.map((g) => {
     const s = meta.stats(g.id);
     const extra = [playsLabel(s.plays), timeLabel(s.timeMs)].filter(Boolean).join(' · ');
-    return `<li><a class="game-row" href="${g.path}">
-      <img src="${g.icon}" alt="" />
-      <span class="text">
-        <span class="name">${esc(g.title)}</span>
-        <span class="tagline">${esc(g.tagline)}</span>
-        <span class="stats">${extra}</span>
-      </span>
-      <span class="chevron" aria-hidden="true">›</span>
-    </a></li>`;
+    const on = favIds.includes(g.id);
+    const label = on ? `Retirer ${g.title} des favoris` : `Ajouter ${g.title} aux favoris`;
+    return `<li class="game-card" style="--c:${g.color}">
+      <a class="game-row" href="${g.path}">
+        <span class="tile"><img src="${g.icon}" alt="" /></span>
+        <span class="text">
+          <span class="name">${esc(g.title)}</span>
+          <span class="tagline">${esc(g.tagline)}</span>
+          <span class="stats"><i class="dot"></i>${extra}</span>
+        </span>
+      </a>
+      <button type="button" class="star${on ? ' on' : ''}" data-id="${g.id}" aria-pressed="${on}" aria-label="${esc(label)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}"/></svg>
+      </button>
+    </li>`;
   }).join('');
 }
+
+$('#all').addEventListener('click', (e) => {
+  const btn = e.target.closest('button.star');
+  if (!btn) return;
+  prefs.toggleFavorite(btn.dataset.id);
+  render();
+  // The list was rebuilt: give the focus back to the same star.
+  $(`#all button.star[data-id="${btn.dataset.id}"]`)?.focus({ preventScroll: true });
+});
 
 async function exportBackup() {
   const json = JSON.stringify(exportAll(), null, 2);

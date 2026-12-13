@@ -101,14 +101,12 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - **Open questions:** how long a game counts as "new" (e.g. 30 days, or the last 3 added)?
   Search = a text filter on titles plus a sort (newest, most played, A–Z)?
 
-### Menu: pin favourite games — `idea`
-- **What:** the player pins games; pinned games show first in the menu.
-- **Save:** a new app-level record (e.g. `tc:prefs` = `{ v, data: { pinned: [ids] } }`) via
-  `store.js`, or a new field in `tc:meta` with a version bump and migration (AGENTS.md, "Saves").
-  Unknown ids (a removed game) are ignored, never crash.
-- **Controls:** a pin button on each game card (≥ 44 px); long-press on phone could also work.
-- **Open questions:** how pinned games sit next to the "3 most played" big icons and the
-  "Nouveautés" showcase (order of sections).
+### Menu: pin favourite games — `done` (v0.13.0)
+- **Decisions:** a star button (44 px) on every card of "Tous les jeux", beside the link to the
+  game. With at least one favourite, the top section becomes "Favoris" and shows all of them
+  (in the order they were added) in place of the 3 most played; with none it is as before.
+  Saved in the app-level record `tc:prefs` = `{ v: 1, data: { favorites: [ids] } }` (`prefs` in
+  `store.js`); unknown ids are ignored. Still open: a "Nouveautés" showcase would sit above it.
 
 ## Done
 
@@ -123,3 +121,5 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   - v0.11.6–v0.12.0: upright habitants without rings, tap a tile or habitant to see how it scores,
     two-tile variant (option at the start: each player keeps a second tile and picks which to lay)
 - Dés brillants — `dice` (v0.11.0): dice-and-sheet solo game (That's Pretty Clever rules incl. the solo variant, our own gem sheet "Joyaux")
+- Menu: favourites (`v0.13.0`): star on each card, "Favoris" replaces the top row, `tc:prefs`
+- Menu: colours per game (`v0.13.0`): each game has a `color` in `games.js`; tinted icons and cards, colour bars under the title, faint grid behind

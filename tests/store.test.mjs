@@ -83,3 +83,33 @@ test('export then import restores every save', () => {
   assert.deepEqual(S.gameStore('a', { version: 1, defaults: {} }).load(), { x: 1 });
   assert.throws(() => S.importAll({ entries: {} }));
 });
+
+test('prefs: favourites default to empty, toggle on and off, keep their order', () => {
+  assert.deepEqual(S.prefs.favorites(), []);
+  assert.equal(S.prefs.toggleFavorite('b'), true);
+  assert.equal(S.prefs.toggleFavorite('a'), true);
+  assert.deepEqual(S.prefs.favorites(), ['b', 'a']);
+  assert.equal(S.prefs.isFavorite('a'), true);
+  assert.equal(S.prefs.toggleFavorite('b'), false);
+  assert.deepEqual(S.prefs.favorites(), ['a']);
+  assert.equal(S.prefs.isFavorite('b'), false);
+});
+
+test('prefs: saved at once as {v:1, data:{favorites}} and included in the backup', () => {
+  S.prefs.toggleFavorite('a');
+  const rec = JSON.parse(localStorage.getItem('tc:prefs'));
+  assert.equal(rec.v, 1);
+  assert.deepEqual(rec.data, { favorites: ['a'] });
+  const file = JSON.parse(JSON.stringify(S.exportAll()));
+  assert.ok('tc:prefs' in file.entries);
+  localStorage.clear();
+  S.importAll(file);
+  assert.deepEqual(S.prefs.favorites(), ['a']);
+});
+
+test('prefs: a broken favourites list never crashes (unknown ids are filtered by the menu)', () => {
+  localStorage.setItem('tc:prefs', JSON.stringify({ v: 1, data: { favorites: ['gone', 5, 'a'] }, savedAt: 1 }));
+  assert.deepEqual(S.prefs.favorites(), ['gone', 'a']);
+  localStorage.setItem('tc:prefs', JSON.stringify({ v: 1, data: { favorites: 'x' }, savedAt: 1 }));
+  assert.deepEqual(S.prefs.favorites(), []);
+});

@@ -16,3 +16,7 @@ for (const g of GAMES) {
     assert.match(js, /startShell\(\{[\s\S]*\bhelp:/, 'startShell({ help: { title, html } })');
   });
 }
+
+test('every game has a #rrggbb menu colour', () => {
+  for (const g of GAMES) assert.match(g.color ?? '', /^#[0-9a-fA-F]{6}$/, g.id);
+});

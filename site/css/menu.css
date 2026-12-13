@@ -6,6 +6,12 @@ body {
   max-width: 640px;
   margin: 0 auto;
   font-size: calc(17 * var(--ui));
+  /* faint grid, like the splash (on the canvas: the body only has a max-width) */
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(154, 160, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(154, 160, 184, 0.07) 1px, transparent 1px);
+  background-size: calc(39 * var(--ui)) calc(39 * var(--ui));
 }
 /* Tablet and monitor: use the whole width; the game list gets several columns. */
 @media (min-width: 700px) and (min-height: 600px) {
@@ -26,19 +32,53 @@ body {
 }
 
 .menu-header h1 {
-  margin: calc(8 * var(--ui)) 0 calc(20 * var(--ui));
+  margin: calc(8 * var(--ui)) 0 calc(10 * var(--ui));
+  line-height: 1;
   font-size: clamp(calc(30 * var(--ui)), 9vw, calc(40 * var(--ui)));
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.bars-row {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui));
+  margin-bottom: calc(8 * var(--ui));
+}
+.bars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--ui));
+}
+.bars i {
+  width: calc(22 * var(--ui));
+  height: calc(6 * var(--ui));
+  border-radius: calc(3 * var(--ui));
+  background: var(--c);
+}
+.count {
+  margin-left: calc(6 * var(--ui));
+  font-size: calc(13 * var(--ui));
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .section-title {
   margin: calc(28 * var(--ui)) 0 calc(12 * var(--ui));
   font-size: calc(13 * var(--ui));
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui));
+}
+.fav-mark {
+  width: calc(15 * var(--ui));
+  height: calc(15 * var(--ui));
+  fill: #ffc145;
 }
 
 /* Big icons: the 3 most played games */
@@ -55,53 +95,82 @@ body {
   text-decoration: none;
   touch-action: manipulation;
 }
-.top-game img {
+.top-game .tile {
   width: 100%;
+  max-width: calc(104 * var(--ui));
   aspect-ratio: 1;
-  border-radius: 24%;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 27%;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--c) 30%, transparent);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--c) 33%, transparent);
   transition: transform 0.12s;
 }
-.top-game:active img {
+.top-game .tile img {
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 24%;
+}
+.top-game:active .tile {
   transform: scale(0.94);
 }
 .top-game .name {
   font-size: calc(15 * var(--ui));
-  font-weight: 600;
+  font-weight: 800;
   text-align: center;
 }
 .top-game .plays {
   margin-top: -6px;
   font-size: calc(12 * var(--ui));
+  font-weight: 600;
   color: var(--muted);
 }
 
-/* Every game */
+/* Every game: a tinted card = a link to the game + a star button beside it */
 .game-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: calc(8 * var(--ui));
+  gap: calc(10 * var(--ui));
 }
-.game-row {
+.game-card {
   display: flex;
   align-items: center;
-  gap: calc(14 * var(--ui));
-  padding: calc(10 * var(--ui));
-  border-radius: var(--radius);
-  background: var(--surface);
+  gap: calc(4 * var(--ui));
+  padding: calc(10 * var(--ui)) calc(6 * var(--ui)) calc(10 * var(--ui)) calc(10 * var(--ui));
+  border-radius: calc(20 * var(--ui));
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+}
+.game-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--ui));
   text-decoration: none;
   touch-action: manipulation;
 }
-.game-row:active {
-  background: var(--surface-2);
+.game-card:has(.game-row:active) {
+  background: color-mix(in srgb, var(--c) 16%, transparent);
 }
-.game-row img {
-  width: calc(56 * var(--ui));
-  height: calc(56 * var(--ui));
+.game-row .tile {
   flex: none;
-  border-radius: calc(13 * var(--ui));
+  width: calc(60 * var(--ui));
+  height: calc(60 * var(--ui));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(16 * var(--ui));
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+}
+.game-row .tile img {
+  width: calc(48 * var(--ui));
+  height: calc(48 * var(--ui));
+  border-radius: calc(11 * var(--ui));
 }
 .game-row .text {
   min-width: 0;
@@ -109,17 +178,58 @@ body {
   gap: calc(2 * var(--ui));
 }
 .game-row .name {
-  font-weight: 700;
+  font-weight: 800;
 }
-.game-row .tagline,
+.game-row .tagline {
+  font-size: calc(13 * var(--ui));
+  line-height: 1.3;
+  color: #b4b9cf;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .game-row .stats {
-  font-size: calc(14 * var(--ui));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ui));
+  font-size: calc(12 * var(--ui));
+  font-weight: 700;
   color: var(--muted);
 }
-.game-row .chevron {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: calc(24 * var(--ui));
+.game-row .dot {
+  flex: none;
+  width: calc(7 * var(--ui));
+  height: calc(7 * var(--ui));
+  border-radius: 50%;
+  background: var(--c);
+}
+.star {
+  flex: none;
+  width: max(44px, calc(44 * var(--ui)));
+  height: max(44px, calc(44 * var(--ui)));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.star svg {
+  width: calc(24 * var(--ui));
+  height: calc(24 * var(--ui));
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.star.on svg {
+  fill: #ffc145;
+  stroke: #ffc145;
 }
 
 .saves {

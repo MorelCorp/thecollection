@@ -163,6 +163,31 @@ export function rankGames(games, stats) {
     .map((x) => x.g);
 }
 
+// ---- App-level preferences (owned by the menu) -------------------------------
+
+const prefsRecord = openRecord(`${PREFIX}prefs`, {
+  version: 1,
+  defaults: () => ({ favorites: [] }),
+});
+
+export const prefs = {
+  /** Favourite game ids, in the order they were added. */
+  favorites() {
+    const f = prefsRecord.load().favorites;
+    return Array.isArray(f) ? f.filter((id) => typeof id === 'string') : [];
+  },
+  isFavorite(id) {
+    return prefs.favorites().includes(id);
+  },
+  /** Add or remove a favourite and save at once. Returns true when it is now a favourite. */
+  toggleFavorite(id) {
+    const list = prefs.favorites();
+    const on = !list.includes(id);
+    prefsRecord.save({ ...prefsRecord.load(), favorites: on ? [...list, id] : list.filter((x) => x !== id) });
+    return on;
+  },
+};
+
 // ---- Backup ----------------------------------------------------------------
 
 /** Every tc:* entry, raw, for a backup file. */

@@ -24,7 +24,7 @@ This creates a working placeholder game ("tap the lit square") and registers it:
 | `site/games/<id>/index.html` | The page: header, actions, play area, hint. |
 | `site/games/<id>/icon.svg` | The menu icon (120×120, square, full bleed). Draw a real one. |
 | `tests/<id>.test.mjs` | Unit tests of `logic.js`. |
-| `site/js/games.js`, `site/sw.js` | Already updated (catalogue entry, `ASSETS`). |
+| `site/js/games.js`, `site/sw.js` | Already updated (catalogue entry with its `color`, a `#rrggbb` that tints the game's menu cards; `ASSETS`). |
 
 Add any new file of the game to `ASSETS` in `site/sw.js` (`tests/assets.test.mjs` checks).
 Search for `TEMPLATE` to find what to replace. `npm test` passes straight after scaffolding.

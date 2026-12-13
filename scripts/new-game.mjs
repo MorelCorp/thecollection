@@ -27,6 +27,9 @@ if (!/^[a-z][a-z0-9-]*$/.test(id)) fail(`id "${id}": lowercase letters, digits a
 const dir = join(ROOT, 'site', 'games', id);
 if (existsSync(dir)) fail(`site/games/${id}/ already exists`);
 
+// The menu tints the game's cards with a #rrggbb colour (the random fallback is not hex).
+const menuColor = /^#[0-9a-f]{6}$/i.test(color) ? color : '#6d5cff';
+
 const fill = (s) =>
   s
     .replaceAll('__ID__', id)
@@ -56,6 +59,7 @@ const entry = `  {
     tagline: ${q(tagline)},
     path: 'games/${id}/',
     icon: 'games/${id}/icon.svg',
+    color: ${q(menuColor)},
   },
 ];`;
 const games = readFileSync(gamesJs, 'utf8');

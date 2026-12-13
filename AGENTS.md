@@ -15,7 +15,7 @@ public repo `MorelCorp/thecollection`): every push to `main` runs the unit tests
 site/
   index.html, css/menu.css, js/menu.js   menu: 3 most played as big icons, then all games
   css/splash.css, js/splash.js   launch splash on the menu (once per app launch, tap skips)
-  js/games.js        the catalogue (id, title, tagline, path, icon) — add every game here
+  js/games.js        the catalogue (id, title, tagline, path, icon, color) — add every game here
   js/store.js        all persistence (localStorage, versioned records, migrations, backup)
   js/shell.js        shared by every page: service worker + update bar, play/time tracking
   js/help.js         the help sheet behind each game's .help-btn
@@ -70,6 +70,7 @@ file from the menu is not social and stays.)
 
 - Storage is localStorage, prefix `tc:`. `tc:meta` = general info on all games (plays, time,
   last played, written by `shell.js`). `tc:game:<id>` = one record per game, owned by that game.
+  `tc:prefs` = app-level preferences (favourite games), owned by the menu.
   Never write keys outside `tc:`; never share a record between games.
 - Records are `{ v, data, savedAt }`. **Changing the shape of a game's saved data = bump its
   `version` in `gameStore(...)` and add `migrations[oldVersion]`** (pure function old → new).

@@ -53,7 +53,7 @@ test('menu shows the game as a big icon, and it opens', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#top-title')).toHaveText('Pour commencer');
   await expect(page.locator('.top-game')).toHaveCount(Math.min(3, GAMES.length)); // the first games, in catalogue order
-  const img = page.locator('.top-game img').first();
+  const img = page.locator('.top-game .tile').first(); // the coloured square around the icon
   expect((await img.boundingBox()).width).toBeGreaterThan(90);
   await page.locator('.top-game').first().click();
   await expect(page).toHaveURL(/games\/doubles\/$/);
