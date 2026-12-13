@@ -7,11 +7,13 @@ import { startShell, trackSession } from '../../js/shell.js';
 const GAME_ID = 'wordy';
 
 // Saved as tc:game:wordy. Bump `version` and add a migration if this shape changes.
-// days: { 'YYYY-MM-DD': { guesses: ['crane', ...], finishedOn?: 'YYYY-MM-DD' } }
+// v2: { lang: 'fr' | 'en', days: { fr: Days, en: Days } }, one set of days per word list,
+// Days = { 'YYYY-MM-DD': { guesses: ['crane', ...], finishedOn?: 'YYYY-MM-DD' } }.
+// v1 was { days: Days }, all English (see W.migrateV1).
 const store = gameStore(GAME_ID, {
-  version: 1,
-  defaults: () => ({ days: {} }),
-  migrations: {},
+  version: 2,
+  defaults: W.newSave,
+  migrations: { 1: W.migrateV1 },
 });
 
 const $ = (id) => document.getElementById(id);
@@ -19,8 +21,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const FLIP_MS = 320; // one tile's flip
 const STAGGER_MS = 220; // delay between tiles
 
-let save = store.load();
-if (!save || typeof save.days !== 'object') save = { days: {} };
+let save = W.cleanSave(store.load());
 let today = W.dayKey();
 let current = today;
 let typed = '';
@@ -28,8 +29,10 @@ let busy = false; // a row is being revealed
 let enterQueued = false; // Enter pressed while it was
 
 const persist = () => store.save(save);
-const dayOf = (key) => (W.isValidDay(save.days[key]) ? save.days[key] : { guesses: [] });
-const answer = () => W.answerFor(current);
+const lang = () => save.lang;
+const days = () => save.days[lang()];
+const dayOf = (key) => (W.isValidDay(days()[key]) ? days()[key] : { guesses: [] });
+const answer = () => W.answerFor(current, lang());
 const guesses = () => dayOf(current).guesses;
 const result = () => W.status(guesses(), answer());
 // Letters found in their right spot stay in place on the next row. While a row is
@@ -58,6 +61,8 @@ for (let r = 0; r < W.TRIES; r++) {
   rows.push({ row, tiles });
 }
 
+const MARK_LABEL = { right: 'bien placée', near: 'mal placée', miss: 'absente' };
+
 function paintRow(r, word, marks, lock) {
   rows[r].tiles.forEach((t, c) => {
     const ch = word[c] ?? '';
@@ -67,7 +72,7 @@ function paintRow(r, word, marks, lock) {
     t.classList.remove('reveal', 'pop', 'win');
     if (marks) t.dataset.mark = marks[c];
     else delete t.dataset.mark;
-    t.setAttribute('aria-label', ch ? `${ch.toUpperCase()}${marks ? ' ' + marks[c] : ''}` : 'empty');
+    t.setAttribute('aria-label', ch ? `${ch.toUpperCase()}${marks ? ' ' + MARK_LABEL[marks[c]] : ''}` : 'vide');
   });
 }
 
@@ -87,32 +92,39 @@ function paintTyping() {
 
 // ---- Keyboard ---------------------------------------------------------------------
 
+// AZERTY for the French words, QWERTY for the English ones.
+const LAYOUTS = { fr: ['azertyuiop', 'qsdfghjklm', '>wxcvbn<'], en: ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'] };
 const keyboardEl = $('keyboard');
-const keyEls = {};
-for (const line of ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<']) {
-  const row = document.createElement('div');
-  row.className = 'krow';
-  for (const k of line) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'key';
-    if (k === '>') {
-      b.classList.add('wide');
-      b.textContent = 'Enter';
-      b.dataset.key = 'Enter';
-    } else if (k === '<') {
-      b.classList.add('wide');
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM18 9l-6 6M12 9l6 6"/></svg>';
-      b.dataset.key = 'Backspace';
-      b.setAttribute('aria-label', 'Delete');
-    } else {
-      b.textContent = k;
-      b.dataset.key = k;
-      keyEls[k] = b;
+let keyEls = {};
+function buildKeyboard() {
+  keyboardEl.replaceChildren();
+  keyEls = {};
+  keyboardEl.dataset.layout = lang();
+  for (const line of LAYOUTS[lang()]) {
+    const row = document.createElement('div');
+    row.className = 'krow';
+    for (const k of line) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key';
+      if (k === '>') {
+        b.classList.add('wide');
+        b.textContent = 'Entrée';
+        b.dataset.key = 'Enter';
+      } else if (k === '<') {
+        b.classList.add('wide');
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM18 9l-6 6M12 9l6 6"/></svg>';
+        b.dataset.key = 'Backspace';
+        b.setAttribute('aria-label', 'Effacer');
+      } else {
+        b.textContent = k;
+        b.dataset.key = k;
+        keyEls[k] = b;
+      }
+      row.append(b);
     }
-    row.append(b);
+    keyboardEl.append(row);
   }
-  keyboardEl.append(row);
 }
 keyboardEl.addEventListener('click', (e) => {
   const k = e.target.closest('.key')?.dataset.key;
@@ -158,7 +170,7 @@ function press(k) {
 function submit() {
   const g = guesses();
   const word = typedCells().join('');
-  const why = W.rejectGuess(word, g, answer());
+  const why = W.rejectGuess(word, g, answer(), lang());
   if (why) {
     toast(why);
     shake(rows[g.length].row);
@@ -167,7 +179,7 @@ function submit() {
   const day = { ...dayOf(current), guesses: [...g, word] };
   typed = '';
   if (W.status(day.guesses, answer()) !== 'playing') day.finishedOn = W.dayKey();
-  save.days[current] = day;
+  days()[current] = day;
   persist();
   reveal(day.guesses.length - 1);
 }
@@ -212,7 +224,7 @@ function toast(text, ms = 1600) {
 
 // ---- Result -------------------------------------------------------------------------
 
-const PRAISE = ['First try!', 'Sharp!', 'Nicely done', 'Solid', 'Got it', 'Close call'];
+const PRAISE = ['Du premier coup!', 'Bien vu!', 'Joli coup', 'Solide', 'Trouvé', 'De justesse'];
 
 function renderResult(justFinished = false) {
   const r = result();
@@ -221,15 +233,15 @@ function renderResult(justFinished = false) {
   keyboardEl.hidden = done;
   if (!done) return;
   const g = guesses();
-  const s = W.stats(save.days, today);
+  const s = W.stats(days(), today, lang());
   if (r === 'won') {
     $('result-title').textContent = PRAISE[g.length - 1];
-    $('result-text').textContent = `Solved in ${g.length}/${W.TRIES}. Streak: ${s.streak}.`;
+    $('result-text').textContent = `Trouvé en ${g.length}/${W.TRIES}. Série : ${s.streak}.`;
   } else {
-    $('result-title').textContent = `The word was ${answer().toUpperCase()}`;
-    $('result-text').textContent = `Better luck next time. Streak: ${s.streak}.`;
+    $('result-title').textContent = `Le mot était ${answer().toUpperCase()}`;
+    $('result-text').textContent = `Ce sera pour la prochaine fois. Série : ${s.streak}.`;
   }
-  if (current === today) $('result-text').textContent += ` Next puzzle in ${untilMidnight()}.`;
+  if (current === today) $('result-text').textContent += ` Prochain mot dans ${untilMidnight()}.`;
   if (justFinished && r === 'won' && !reduceMotion.matches) {
     rows[g.length - 1].tiles.forEach((t) => t.classList.add('win'));
   }
@@ -239,19 +251,19 @@ function untilMidnight() {
   const now = new Date();
   const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const min = Math.ceil((mid - now) / 60000);
-  return min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`;
+  return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`;
 }
 
 $('share').addEventListener('click', async () => {
-  const text = W.shareText(current, guesses());
+  const text = W.shareText(current, guesses(), lang());
   try {
     if (navigator.share) await navigator.share({ text });
     else {
       await navigator.clipboard.writeText(text);
-      toast('Copied to the clipboard');
+      toast('Copié dans le presse-papiers');
     }
   } catch (e) {
-    if (e?.name !== 'AbortError') toast('Could not share');
+    if (e?.name !== 'AbortError') toast('Impossible de partager');
   }
 });
 $('other-day').addEventListener('click', () => openCalendar());
@@ -260,7 +272,7 @@ $('other-day').addEventListener('click', () => openCalendar());
 
 const narrow = matchMedia('(max-width: 400px)');
 const longDate = (key, short = false) =>
-  new Date(`${key}T12:00:00`).toLocaleDateString('en-US', {
+  new Date(`${key}T12:00:00`).toLocaleDateString('fr-CA', {
     weekday: short ? 'short' : 'long',
     month: short ? 'short' : 'long',
     day: 'numeric',
@@ -268,7 +280,7 @@ const longDate = (key, short = false) =>
   });
 
 function renderDate() {
-  $('date-num').textContent = `Puzzle #${W.puzzleNumber(current)}${current === today ? ' · Today' : ''}`;
+  $('date-num').textContent = `Grille nº ${W.puzzleNumber(current)}${current === today ? ' · Aujourd’hui' : ''}`;
   $('date-text').textContent = longDate(current, narrow.matches);
   $('prev-day').disabled = current <= W.FIRST_DAY;
   $('next-day').disabled = current >= today;
@@ -302,7 +314,7 @@ const monthOf = (key) => ({ y: +key.slice(0, 4), m: +key.slice(5, 7) });
 
 function renderCalendar() {
   const { y, m } = calMonth;
-  $('cal-title').textContent = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  $('cal-title').textContent = new Date(y, m - 1, 1).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
   $('cal-prev').disabled = monthIndex(calMonth) <= monthIndex(monthOf(W.FIRST_DAY));
   $('cal-next').disabled = monthIndex(calMonth) >= monthIndex(monthOf(today));
   const grid = $('cal-grid');
@@ -315,12 +327,12 @@ function renderCalendar() {
         cell.type = 'button';
         cell.dataset.day = key;
         cell.textContent = Number(key.slice(8));
-        const res = W.dayResult(save.days, key);
+        const res = W.dayResult(days(), key, lang());
         if (res) cell.classList.add(res);
         if (key === today) cell.classList.add('today');
         if (key === current) cell.classList.add('current');
         cell.disabled = !W.isPlayable(key, today);
-        cell.setAttribute('aria-label', `${longDate(key)}${res ? ', ' + { won: 'solved', lost: 'missed', playing: 'started' }[res] : ''}`);
+        cell.setAttribute('aria-label', `${longDate(key)}${res ? ', ' + { won: 'trouvé', lost: 'raté', playing: 'commencé' }[res] : ''}`);
       }
       grid.append(cell);
     }
@@ -350,12 +362,13 @@ $('cal-today').addEventListener('click', () => {
 
 const statsEl = $('stats');
 function openStats() {
-  const s = W.stats(save.days, today);
+  const s = W.stats(days(), today, lang());
+  $('stats-lang').textContent = LANG_NAME[lang()];
   $('stat-row').innerHTML = [
-    [s.played, 'Played'],
-    [s.winPct, 'Win %'],
-    [s.streak, 'Streak'],
-    [s.maxStreak, 'Best streak'],
+    [s.played, 'Parties'],
+    [s.winPct, '% gagnées'],
+    [s.streak, 'Série'],
+    [s.maxStreak, 'Record'],
   ]
     .map(([n, l]) => `<div class="stat"><span class="stat-n">${n}</span><span class="stat-l">${l}</span></div>`)
     .join('');
@@ -391,29 +404,55 @@ const example = (word, marks) =>
     .join('')}</div>`;
 
 function helpHtml() {
-  return `<p>Find the <strong>word of the day</strong> in ${W.TRIES} tries. Type any five-letter
-    word and press <strong>Enter</strong>. After each guess the tiles change colour:</p>
-    ${example('spark', ['right', '', '', '', ''])}
-    <p><strong>Blue</strong>: S is in the word, in the right spot.</p>
-    ${example('mouse', ['', '', 'near', '', ''])}
-    <p><strong>Orange</strong>: U is in the word, but in another spot.</p>
-    ${example('child', ['', '', 'miss', '', ''])}
-    <p><strong>Grey</strong>: I is not in the word.</p>
-    <p>A letter can be in the word more than once. The keyboard shows the same colours, so you
-    can see which letters are left.</p>
-    ${example('stair', ['locked'])}
-    <p>Letters found in their right spot stay there on the next lines (blue outline), so you
-    only type the other four.</p>
-    <h3>One puzzle a day</h3>
-    <p>Everyone gets the same word on the same date, and a new one comes at midnight. Tap the
-    date (or ‹ ›) to play any past day since January 1, 2026. In the calendar:
-    <span class="cal-day won">5</span> solved, <span class="cal-day lost">6</span> missed,
-    <span class="cal-day playing">7</span> started.</p>`;
+  return `<p>Trouvez le <strong>mot du jour</strong> en ${W.TRIES} essais. Tapez un mot de cinq
+    lettres et appuyez sur <strong>Entrée</strong>. Après chaque essai, les cases changent de
+    couleur :</p>
+    ${example('sucre', ['right', '', '', '', ''])}
+    <p><strong>Bleu</strong> : le S est dans le mot, à la bonne place.</p>
+    ${example('boule', ['', '', 'near', '', ''])}
+    <p><strong>Orange</strong> : le U est dans le mot, mais à une autre place.</p>
+    ${example('chien', ['', '', 'miss', '', ''])}
+    <p><strong>Gris</strong> : le I n’est pas dans le mot.</p>
+    <p>Une lettre peut revenir plusieurs fois. Le clavier montre les mêmes couleurs : vous voyez
+    quelles lettres il reste.</p>
+    ${example('salon', ['locked'])}
+    <p>Les lettres trouvées à leur place restent sur les lignes suivantes (contour bleu) : vous
+    ne tapez que les quatre autres.</p>
+    <p>Les mots s’écrivent sans accents : ÉCOLE se tape ECOLE.</p>
+    <h3>Un mot par jour</h3>
+    <p>Tout le monde a le même mot à la même date, et un nouveau arrive à minuit. Touchez la
+    date (ou ‹ ›) pour jouer n’importe quel jour depuis le 1<sup>er</sup> janvier 2026. Dans le
+    calendrier : <span class="cal-day won">5</span> trouvé, <span class="cal-day lost">6</span>
+    raté, <span class="cal-day playing">7</span> commencé.</p>
+    <h3>Français ou anglais</h3>
+    <p>Le bouton <strong>FR</strong> / <strong>EN</strong> en haut change la langue des mots
+    (clavier AZERTY en français, QWERTY en anglais). Chaque langue a ses propres mots, ses
+    parties et ses statistiques.</p>`;
 }
 
 // ---- Page -----------------------------------------------------------------------------
 
+const LANG_NAME = { fr: 'Mots en français', en: 'Mots en anglais' };
+
+function renderLang() {
+  const b = $('lang-btn');
+  b.textContent = lang().toUpperCase();
+  b.setAttribute('aria-label', `${LANG_NAME[lang()]}. Changer de langue`);
+  document.documentElement.dataset.words = lang();
+}
+
+$('lang-btn').addEventListener('click', () => {
+  if (busy) return;
+  save.lang = lang() === 'fr' ? 'en' : 'fr';
+  typed = '';
+  persist();
+  buildKeyboard();
+  render();
+  toast(LANG_NAME[lang()]);
+});
+
 function render() {
+  renderLang();
   renderDate();
   renderBoard();
   renderKeys();
@@ -435,6 +474,7 @@ document.addEventListener('visibilitychange', () => {
   render();
 });
 
+buildKeyboard();
 render();
 trackSession(GAME_ID);
-startShell({ beforeReload: persist, help: { title: 'How to play Wordy', html: helpHtml() } });
+startShell({ beforeReload: persist, help: { title: 'Comment jouer à Wordy', html: helpHtml() } });

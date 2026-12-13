@@ -106,7 +106,7 @@ test('dragging an unselected board piece moves and selects it', async ({ page })
 test('Hint until it is solved', async ({ page }) => {
   await open(page);
   for (let k = 0; k < 10 && !(await page.locator('#overlay').isVisible()); k++) await page.locator('#hint').click();
-  await expect(page.locator('#overlay-title')).toHaveText('Solved!');
+  await expect(page.locator('#overlay-title')).toHaveText('Résolu!');
   await expect(page.locator('#solved')).toHaveText('1');
   await page.locator('[data-act="close"]').click();
   await expect(page.locator('#date')).toHaveClass(/done/);

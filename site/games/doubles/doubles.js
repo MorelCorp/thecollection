@@ -167,16 +167,16 @@ function renderOverlay() {
   const ov = $('overlay');
   const actions = $('overlay-actions');
   if (state.won && !state.keepPlaying) {
-    $('overlay-title').textContent = 'You made 2048!';
-    $('overlay-text').textContent = `Score ${state.score}. Keep going for a higher one?`;
-    actions.innerHTML = `<button class="btn btn-primary" data-act="keep">Keep going</button>
-      <button class="btn" data-act="new">New game</button>`;
+    $('overlay-title').textContent = '2048 atteint!';
+    $('overlay-text').textContent = `Score : ${state.score}. Continuer pour faire mieux?`;
+    actions.innerHTML = `<button class="btn btn-primary" data-act="keep">Continuer</button>
+      <button class="btn" data-act="new">Nouvelle partie</button>`;
     ov.hidden = false;
   } else if (state.over) {
-    $('overlay-title').textContent = 'No more moves';
-    $('overlay-text').textContent = `Score ${state.score} · best tile ${G.maxTile(state.tiles)}`;
-    actions.innerHTML = `<button class="btn btn-primary" data-act="new">New game</button>
-      ${save.prev ? '<button class="btn" data-act="undo">Undo</button>' : ''}`;
+    $('overlay-title').textContent = 'Plus aucun coup possible';
+    $('overlay-text').textContent = `Score : ${state.score} · meilleure tuile : ${G.maxTile(state.tiles)}`;
+    actions.innerHTML = `<button class="btn btn-primary" data-act="new">Nouvelle partie</button>
+      ${save.prev ? '<button class="btn" data-act="undo">Annuler</button>' : ''}`;
     ov.hidden = false;
   } else {
     ov.hidden = true;
@@ -350,7 +350,7 @@ function undo() {
 }
 
 function newGame(ask = true) {
-  if (ask && state.moves > 0 && !G.isPaused(state) && !confirm('Start a new game? This one will be lost.'))
+  if (ask && state.moves > 0 && !G.isPaused(state) && !confirm('Commencer une nouvelle partie? Celle-ci sera perdue.'))
     return;
   settle();
   state = startGame();
@@ -464,18 +464,18 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play Doubles',
-    html: `<p>Swipe up, down, left or right: every tile slides as far as it can that way.
-      (Arrow keys work too.)</p>
+    title: 'Comment jouer à Doubles',
+    html: `<p>Glissez vers le haut, le bas, la gauche ou la droite : toutes les tuiles vont aussi
+      loin que possible dans ce sens. (Les flèches du clavier marchent aussi.)</p>
       <ul>
-        <li>Two tiles with the <strong>same number</strong> that bump into each other merge into
-          one tile worth their sum: 2 + 2 = 4, 4 + 4 = 8…</li>
-        <li>After every move a new 2 (sometimes a 4) appears in an empty square.</li>
-        <li>Each merge adds the new tile's value to your <strong>score</strong>.</li>
-        <li>Make a <strong>${G.GOAL}</strong> tile to win, then keep going if you like.</li>
-        <li>The game ends when the board is full and no two touching tiles match.</li>
+        <li>Deux tuiles portant le <strong>même nombre</strong> qui se rencontrent fusionnent en
+          une tuile qui vaut leur somme : 2 + 2 = 4, 4 + 4 = 8…</li>
+        <li>Après chaque coup, un nouveau 2 (parfois un 4) apparaît dans une case vide.</li>
+        <li>Chaque fusion ajoute la valeur de la nouvelle tuile à votre <strong>score</strong>.</li>
+        <li>Faites une tuile <strong>${G.GOAL}</strong> pour gagner, puis continuez si vous voulez.</li>
+        <li>La partie se termine quand la grille est pleine et qu’aucune tuile ne touche sa pareille.</li>
       </ul>
-      <p><strong>Undo</strong> takes back your last move. Your game is saved after every move.</p>`,
+      <p><strong>Annuler</strong> reprend votre dernier coup. La partie est enregistrée après chaque coup.</p>`,
   },
   beforeReload() {
     settle(); // a move still sliding lands before the reload

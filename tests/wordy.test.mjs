@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../site/games/wordy/logic.js';
 import { ANSWERS, GUESSES } from '../site/games/wordy/words.js';
+import * as FR from '../site/games/wordy/words-fr.js';
 
 test('the answer list is frozen: 5000 words in day order', () => {
   // If this fails, the word of past days changed. Restore words.js instead of updating
@@ -12,6 +13,51 @@ test('the answer list is frozen: 5000 words in day order', () => {
   assert.equal(W.answerFor('2026-01-01'), 'glens');
   assert.equal(W.answerFor('2026-01-02'), 'betas');
   assert.equal(ANSWERS[4999], 'iambi');
+});
+
+test('the French answer list is frozen: 1500 words in day order', () => {
+  // Same rule as the English list: restore words-fr.js rather than update these values.
+  assert.equal(FR.ANSWERS.length, 1500);
+  assert.equal(new Set(FR.ANSWERS).size, 1500);
+  assert.ok(FR.ANSWERS.every((w) => /^[a-z]{5}$/.test(w)));
+  assert.equal(W.answerFor('2026-01-01', 'fr'), 'avoir');
+  assert.equal(W.answerFor('2026-01-02', 'fr'), 'maree');
+  assert.equal(FR.ANSWERS[1499], 'momie');
+  assert.equal(W.answerFor(W.addDays('2026-01-01', 1500), 'fr'), 'avoir'); // starts over
+});
+
+test('French guesses: accents removed, every answer accepted, lists kept apart', () => {
+  assert.ok(FR.GUESSES.length > 3000);
+  assert.ok(FR.GUESSES.every((w) => /^[a-z]{5}$/.test(w)));
+  assert.ok(FR.ANSWERS.every((w) => W.isWord(w, 'fr')));
+  assert.ok(W.isWord('ecole', 'fr'));
+  assert.ok(W.isWord('coeur', 'fr'));
+  assert.ok(!W.isWord('école', 'fr'));
+  assert.ok(!W.isWord('crane', 'fr') || W.isWord('crane', 'en')); // no crash either way
+  assert.ok(!W.isWord('ecole', 'en'));
+  assert.equal(W.rejectGuess('ecole', [], 'table', 'fr'), null);
+  assert.equal(W.rejectGuess('ecole', [], 'table', 'en'), 'Mot inconnu');
+});
+
+test('saves: v1 (English only) becomes v2 with its days kept as the English ones', () => {
+  const v1 = { days: { '2026-03-01': { guesses: ['crane'] } } };
+  const v2 = W.migrateV1(v1);
+  assert.deepEqual(v2, { lang: 'fr', days: { fr: {}, en: v1.days } });
+  assert.deepEqual(W.migrateV1({}), W.newSave());
+  assert.deepEqual(W.cleanSave(null), W.newSave());
+  assert.deepEqual(W.cleanSave({ lang: 'xx', days: { en: { a: 1 }, fr: [] } }), {
+    lang: 'fr',
+    days: { fr: {}, en: { a: 1 } },
+  });
+  assert.equal(W.cleanSave({ lang: 'en', days: {} }).lang, 'en');
+});
+
+test('stats and results follow the chosen language', () => {
+  const key = '2026-01-01';
+  const days = { [key]: { guesses: [W.answerFor(key, 'fr')] } };
+  assert.equal(W.dayResult(days, key, 'fr'), 'won');
+  assert.equal(W.stats(days, key, 'fr').won, 1);
+  assert.equal(W.stats(days, key, 'en').won, 0);
 });
 
 test('guesses are five-letter words, and every answer is accepted', () => {
@@ -71,9 +117,9 @@ test('status and guess checks', () => {
   assert.equal(W.status([], 'crate'), 'playing');
   assert.equal(W.status(['trace', 'crate'], 'crate'), 'won');
   assert.equal(W.status(Array(6).fill('trace'), 'crate'), 'lost');
-  assert.equal(W.rejectGuess('cra', [], 'crate'), 'Not enough letters');
-  assert.equal(W.rejectGuess('xqzzt', [], 'crate'), 'Not in the word list');
-  assert.equal(W.rejectGuess('crate', ['crate'], 'crate'), 'This puzzle is over');
+  assert.equal(W.rejectGuess('cra', [], 'crate'), 'Pas assez de lettres');
+  assert.equal(W.rejectGuess('xqzzt', [], 'crate'), 'Mot inconnu');
+  assert.equal(W.rejectGuess('crate', ['crate'], 'crate'), 'Cette grille est terminée');
   assert.equal(W.rejectGuess('trace', [], 'crate'), null);
 });
 
@@ -116,7 +162,8 @@ test('stats: wins, distribution and streaks of solved days', () => {
 test('share text shows the grid, not the word', () => {
   const a = W.answerFor('2026-01-01');
   const text = W.shareText('2026-01-01', ['crane', a]);
-  assert.match(text, /^Wordy #1 2\/6\n/);
+  assert.match(text, /^Wordy EN #1 2\/6\n/);
+  assert.match(W.shareText('2026-01-01', [W.answerFor('2026-01-01', 'fr')], 'fr'), /^Wordy FR #1 1\/6\n/);
   assert.ok(!text.toLowerCase().includes(a));
   assert.equal(text.split('\n')[2], '🟦🟦🟦🟦🟦');
 });

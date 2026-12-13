@@ -14,7 +14,7 @@ const GAME_ID = 'tenfold';
 const N = L.SIZE;
 
 // Saved as tc:game:tenfold. Bump `version` and add a migration if this shape changes
-// (CLAUDE.md, "Saves"). Released saves must keep loading forever.
+// (AGENTS.md, "Saves"). Released saves must keep loading forever.
 const store = gameStore(GAME_ID, {
   version: 1,
   defaults: () => ({ game: null, best: 0, gamesPlayed: 0 }),
@@ -101,9 +101,9 @@ function renderOverlay() {
   const ov = $('overlay');
   if (!state.over) return (ov.hidden = true);
   const record = state.score > 0 && state.score >= save.best;
-  $('overlay-title').textContent = 'No room left';
-  $('overlay-text').textContent = record ? `New best: ${state.score}!` : `Score ${state.score} · best ${save.best}`;
-  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="new">New game</button>';
+  $('overlay-title').textContent = 'Plus de place';
+  $('overlay-text').textContent = record ? `Nouveau record : ${state.score}!` : `Score : ${state.score} · record : ${save.best}`;
+  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="new">Nouvelle partie</button>';
   ov.hidden = false;
 }
 
@@ -176,7 +176,7 @@ function drop(slot, r, c) {
 }
 
 function newGame(ask = true) {
-  if (ask && state.moves > 0 && !state.over && !confirm('Start a new game? This one will be lost.')) return;
+  if (ask && state.moves > 0 && !state.over && !confirm('Commencer une nouvelle partie? Celle-ci sera perdue.')) return;
   pick = null;
   clearGhost();
   state = startGame();
@@ -316,19 +316,23 @@ render();
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play Tenfold',
-    html: `<p>Fit pieces on the 10×10 grid. Fill a whole row or column and it clears.</p>
+    title: 'Comment jouer à Décuple',
+    html: `<p>Placez des pièces sur la grille de 10×10. Remplissez une ligne ou une colonne entière
+      et elle s’efface.</p>
       <ul>
-        <li>Drag a piece from the tray onto the grid and let go. It lands where its shadow shows;
-          lines about to clear light up in its colour.</li>
-        <li>Pieces never turn. Place all three, in any order, to get three new ones.</li>
-        <li>On a computer: <b>1</b>, <b>2</b>, <b>3</b> pick a piece, the arrows move it,
-          <b>Enter</b> or <b>Space</b> drops it, <b>Esc</b> puts it back, <b>N</b> starts a new game.</li>
-        <li>Score: 1 point per square placed. Clearing lines adds 10 for one line, 30 for two at once,
-          60 for three, 100 for four…</li>
-        <li>A greyed piece fits nowhere. When none of the pieces left fits, the game is over.</li>
+        <li>Glissez une pièce du plateau du bas sur la grille et lâchez-la. Elle se pose là où son
+          ombre apparaît ; les lignes sur le point de s’effacer s’allument de sa couleur.</li>
+        <li>Les pièces ne tournent jamais. Placez les trois, dans l’ordre que vous voulez, pour en
+          recevoir trois nouvelles.</li>
+        <li>Sur un ordinateur : <b>1</b>, <b>2</b>, <b>3</b> choisissent une pièce, les flèches la
+          déplacent, <b>Entrée</b> ou <b>Espace</b> la pose, <b>Échap</b> la remet en place,
+          <b>N</b> lance une nouvelle partie.</li>
+        <li>Score : 1 point par case posée. Effacer des lignes ajoute 10 pour une ligne, 30 pour
+          deux à la fois, 60 pour trois, 100 pour quatre…</li>
+        <li>Une pièce grisée n’entre nulle part. Quand aucune des pièces restantes n’entre, la
+          partie est terminée.</li>
       </ul>
-      <p>Your game is saved after every move.</p>`,
+      <p>La partie est enregistrée après chaque coup.</p>`,
   },
   beforeReload: persist,
 });

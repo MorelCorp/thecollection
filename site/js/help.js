@@ -18,7 +18,7 @@ export function setupHelp({ title, html }) {
   sheet.setAttribute('aria-label', title);
   sheet.innerHTML = `<h2>${title}</h2>
     <div class="help-body">${html}</div>
-    <div class="sheet-actions"><button type="button" class="btn btn-primary" data-close>Got it</button></div>`;
+    <div class="sheet-actions"><button type="button" class="btn btn-primary" data-close>Compris</button></div>`;
   document.body.append(sheet);
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
@@ -26,7 +26,7 @@ export function setupHelp({ title, html }) {
   const open = () => sheet.showModal();
   if (button) {
     if (!button.innerHTML.trim()) button.innerHTML = HELP_ICON;
-    button.setAttribute('aria-label', 'How to play');
+    button.setAttribute('aria-label', 'Comment jouer');
     button.addEventListener('click', open);
   }
   return { open };

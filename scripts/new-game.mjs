@@ -1,7 +1,7 @@
 // Start a new game from templates/game. No dependencies.
 //
 //   node scripts/new-game.mjs <id> "<Title>" "<tagline>" [#accent]
-//   npm run new-game -- shapes "Shapes" "Fit the falling shapes into full rows." "#2ec4b6"
+//   npm run new-game -- formes "Formes" "Guidez les formes qui tombent pour remplir des lignes." "#2ec4b6"
 //
 // Creates site/games/<id>/ (index.html, <id>.js, <id>.css, logic.js, icon.svg) and
 // tests/<id>.test.mjs, adds the game to site/js/games.js and its files to ASSETS in

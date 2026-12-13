@@ -1,17 +1,26 @@
 // Wordy: the rules, with no DOM. One puzzle per calendar day, the same for everyone.
 //
 // Days are 'YYYY-MM-DD' strings in the player's local calendar. Day 1 (puzzle #1) is
-// 2026-01-01; the word of day n is ANSWERS[n - 1] (wrapping after 5000 days).
-// Past days can be played, future days cannot.
+// 2026-01-01; the word of day n is ANSWERS[n - 1] of the chosen language's list (wrapping
+// after 5000 days in English, 1500 in French). Past days can be played, future days cannot.
+//
+// Two languages, two frozen word lists: 'fr' (words-fr.js) and 'en' (words.js). Functions
+// that depend on the word take the language last; it defaults to 'en'.
 
-import { ANSWERS, GUESSES } from './words.js';
+import * as EN from './words.js';
+import * as FR from './words-fr.js';
 
 export const LENGTH = 5;
 export const TRIES = 6;
 export const FIRST_DAY = '2026-01-01';
 
 const DAY_MS = 86_400_000;
-const ACCEPTED = new Set([...ANSWERS, ...GUESSES]);
+export const LANGS = ['fr', 'en'];
+const WORDS = {
+  en: { answers: EN.ANSWERS, accepted: new Set([...EN.ANSWERS, ...EN.GUESSES]) },
+  fr: { answers: FR.ANSWERS, accepted: new Set([...FR.ANSWERS, ...FR.GUESSES]) },
+};
+const words = (lang) => WORDS[lang] ?? WORDS.en;
 
 // ---- Calendar -----------------------------------------------------------------
 
@@ -50,10 +59,11 @@ export function isPlayable(key, today) {
   return isDayKey(key) && key >= FIRST_DAY && key <= today;
 }
 
-/** The word of a day. */
-export function answerFor(key) {
+/** The word of a day, in a language. */
+export function answerFor(key, lang = 'en') {
+  const list = words(lang).answers;
   const n = puzzleNumber(key) - 1;
-  return ANSWERS[((n % ANSWERS.length) + ANSWERS.length) % ANSWERS.length];
+  return list[((n % list.length) + list.length) % list.length];
 }
 
 /** The weeks of a month for a calendar view: arrays of 7 day keys (or null), Sunday first. */
@@ -71,8 +81,8 @@ export function monthGrid(year, month /* 1-12 */) {
 
 // ---- Guesses ------------------------------------------------------------------
 
-export function isWord(w) {
-  return ACCEPTED.has(w);
+export function isWord(w, lang = 'en') {
+  return words(lang).accepted.has(w);
 }
 
 /**
@@ -140,10 +150,10 @@ export function status(guesses, answer) {
  * Check a typed word before it becomes a guess.
  * Returns null if it can be played, or the reason it cannot.
  */
-export function rejectGuess(word, guesses, answer) {
-  if (status(guesses, answer) !== 'playing') return 'This puzzle is over';
-  if (word.length < LENGTH) return 'Not enough letters';
-  if (!isWord(word)) return 'Not in the word list';
+export function rejectGuess(word, guesses, answer, lang = 'en') {
+  if (status(guesses, answer) !== 'playing') return 'Cette grille est terminée';
+  if (word.length < LENGTH) return 'Pas assez de lettres';
+  if (!isWord(word, lang)) return 'Mot inconnu';
   return null;
 }
 
@@ -159,11 +169,34 @@ export function isValidDay(d) {
   );
 }
 
+/** A new save: French words, nothing played. */
+export function newSave() {
+  return { lang: 'fr', days: { fr: {}, en: {} } };
+}
+
+/** Save v1 ({ days }, English words only) to v2: those days become the English ones. */
+export function migrateV1(old) {
+  const days = old && typeof old.days === 'object' && old.days ? old.days : {};
+  return { lang: 'fr', days: { fr: {}, en: days } };
+}
+
+/** A loaded save made safe to use: a known language and an object of days per language. */
+export function cleanSave(s) {
+  const out = newSave();
+  if (!s || typeof s !== 'object') return out;
+  if (LANGS.includes(s.lang)) out.lang = s.lang;
+  for (const l of LANGS) {
+    const d = s.days?.[l];
+    if (d && typeof d === 'object' && !Array.isArray(d)) out.days[l] = d;
+  }
+  return out;
+}
+
 /** Result of a saved day: 'won', 'lost', 'playing' or null (never opened). */
-export function dayResult(days, key) {
+export function dayResult(days, key, lang = 'en') {
   const d = days[key];
   if (!isValidDay(d) || d.guesses.length === 0) return null;
-  return status(d.guesses, answerFor(key));
+  return status(d.guesses, answerFor(key, lang));
 }
 
 /**
@@ -171,14 +204,14 @@ export function dayResult(days, key) {
  * Streaks count calendar days in a row that were solved (whenever they were played).
  * The current streak ends today, or yesterday if today is not solved yet.
  */
-export function stats(days, today) {
+export function stats(days, today, lang = 'en') {
   const dist = Array(TRIES).fill(0);
   let played = 0;
   let won = 0;
   const solved = new Set();
   for (const key of Object.keys(days)) {
     if (!isDayKey(key)) continue;
-    const r = dayResult(days, key);
+    const r = dayResult(days, key, lang);
     if (r === 'won') {
       played++;
       won++;
@@ -205,10 +238,10 @@ export function stats(days, today) {
 const SQUARE = { right: '🟦', near: '🟧', miss: '⬛' };
 
 /** Text to share a finished puzzle, without giving the word away. */
-export function shareText(key, guesses) {
-  const answer = answerFor(key);
+export function shareText(key, guesses, lang = 'en') {
+  const answer = answerFor(key, lang);
   const r = status(guesses, answer);
   const tries = r === 'won' ? guesses.length : 'X';
   const grid = guesses.map((g) => score(g, answer).map((m) => SQUARE[m]).join('')).join('\n');
-  return `Wordy #${puzzleNumber(key)} ${tries}/${TRIES}\n${grid}`;
+  return `Wordy ${lang.toUpperCase()} #${puzzleNumber(key)} ${tries}/${TRIES}\n${grid}`;
 }

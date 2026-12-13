@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Tenfold · The Collection</title>
+    <title>Tenfold · La Collection</title>
     <link rel="manifest" href="../../manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
@@ -19,37 +19,37 @@
   <body>
     <header class="bar">
       <div class="nav">
-        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
         <button type="button" class="btn help-btn"></button>
       </div>
-      <h1>Tenfold</h1>
+      <h1>Décuple</h1>
       <div class="scores">
         <div class="score-box" id="score-box">
           <span class="label">Score</span>
           <span class="value" id="score">0</span>
         </div>
         <div class="score-box">
-          <span class="label">Best</span>
+          <span class="label">Record</span>
           <span class="value" id="best">0</span>
         </div>
       </div>
     </header>
 
     <div class="actions">
-      <button id="new" type="button" class="btn btn-small">New game</button>
+      <button id="new" type="button" class="btn btn-small">Nouvelle partie</button>
     </div>
 
     <main class="play" id="play">
-      <div class="board" id="board" role="grid" aria-label="Game board">
+      <div class="board" id="board" role="grid" aria-label="Plateau de jeu">
         <div class="overlay" id="overlay" hidden>
           <p class="overlay-title" id="overlay-title"></p>
           <p class="overlay-text" id="overlay-text"></p>
           <div class="overlay-actions" id="overlay-actions"></div>
         </div>
       </div>
-      <div class="tray" id="tray" aria-label="Pieces to place"></div>
+      <div class="tray" id="tray" aria-label="Pièces à placer"></div>
     </main>
 
-    <p class="hint">Drag pieces onto the grid. Full lines clear.</p>
+    <p class="hint">Glissez les pièces sur la grille. Les lignes pleines s’effacent.</p>
   </body>
 </html>

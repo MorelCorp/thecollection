@@ -9,7 +9,7 @@
 // Saves live in localStorage, which this worker never touches: only the
 // "tc-shell-*" caches are replaced on update.
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const CACHE = `tc-shell-${VERSION}`;
 
 const ASSETS = [
@@ -44,6 +44,7 @@ const ASSETS = [
   'games/wordy/icon.svg',
   'games/wordy/logic.js',
   'games/wordy/words.js',
+  'games/wordy/words-fr.js',
   'games/wordy/wordy.css',
   'games/wordy/wordy.js',
   'games/shapes/',

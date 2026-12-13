@@ -66,5 +66,5 @@ test('the game ends when no piece fits', async ({ page }) => {
   await page.keyboard.press('1');
   await page.keyboard.press('Enter'); // lands on a hole of the checkerboard
   await expect(page.locator('#overlay')).toBeVisible();
-  await expect(page.locator('#overlay-title')).toHaveText('No room left');
+  await expect(page.locator('#overlay-title')).toHaveText('Plus de place');
 });

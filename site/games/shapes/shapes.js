@@ -10,7 +10,7 @@ import { loop } from '../../js/loop.js';
 const GAME_ID = 'shapes';
 
 // Saved as tc:game:shapes. Bump `version` and add a migration if this shape changes
-// (CLAUDE.md, "Saves"). Released saves must keep loading forever.
+// (AGENTS.md, "Saves"). Released saves must keep loading forever.
 const store = gameStore(GAME_ID, {
   version: 1,
   defaults: () => ({ game: null, best: 0, bestLines: 0, gamesPlayed: 0 }),
@@ -166,7 +166,7 @@ function renderChrome() {
   $('best').textContent = Math.max(save.best, state.score);
   $('level').textContent = state.level;
   $('lines').textContent = state.lines;
-  $('pause').textContent = state.paused ? 'Resume' : 'Pause';
+  $('pause').textContent = state.paused ? 'Reprendre' : 'Pause';
   $('pause').disabled = state.over;
   renderOverlay();
 }
@@ -176,14 +176,14 @@ function renderOverlay() {
   const actions = $('overlay-actions');
   if (state.over) {
     const best = state.score > bestAtStart && state.score > 0;
-    $('overlay-title').textContent = 'Game over';
-    $('overlay-text').textContent = `${best ? 'New best! ' : ''}Score ${state.score} · ${state.lines} rows`;
-    actions.innerHTML = '<button class="btn btn-primary" data-act="new">New game</button>';
+    $('overlay-title').textContent = 'Partie terminée';
+    $('overlay-text').textContent = `${best ? 'Nouveau record! ' : ''}Score : ${state.score} · ${state.lines} ligne${state.lines > 1 ? 's' : ''}`;
+    actions.innerHTML = '<button class="btn btn-primary" data-act="new">Nouvelle partie</button>';
     ov.hidden = false;
   } else if (state.paused) {
-    $('overlay-title').textContent = 'Paused';
-    $('overlay-text').textContent = `Level ${state.level} · ${state.lines} rows`;
-    actions.innerHTML = '<button class="btn btn-primary" data-act="resume">Resume</button>';
+    $('overlay-title').textContent = 'En pause';
+    $('overlay-text').textContent = `Niveau ${state.level} · ${state.lines} ligne${state.lines > 1 ? 's' : ''}`;
+    actions.innerHTML = '<button class="btn btn-primary" data-act="resume">Reprendre</button>';
     ov.hidden = false;
   } else {
     ov.hidden = true;
@@ -230,7 +230,7 @@ function pause(on) {
 function newGame(ask = true) {
   if (ask && !state.over && state.pieces > 1) {
     pause(true);
-    if (!confirm('Start a new game? This one will be lost.')) return;
+    if (!confirm('Commencer une nouvelle partie? Celle-ci sera perdue.')) return;
   }
   state = startGame();
   persist();
@@ -307,22 +307,23 @@ if (!state.paused) frames.start();
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play Shapes',
-    html: `<p>Shapes of four squares fall into the well. Steer and turn them so they fill
-      whole rows: a full row clears and the rest moves down.</p>
+    title: 'Comment jouer à Formes',
+    html: `<p>Des formes de quatre carrés tombent dans le puits. Déplacez-les et tournez-les pour
+      remplir des lignes entières : une ligne pleine disparaît et le reste descend.</p>
       <ul>
-        <li><strong>Drag</strong> left or right on the well to steer, one square per square dragged.</li>
-        <li><strong>Tap</strong> to turn the shape. <strong>Drag down</strong> to push it down,
-          <strong>flick down</strong> to drop it at once.</li>
-        <li>The buttons do the same: ◀ ▶ steer, ⟳ turn, ▼ push down, ⤓ drop.
-          Keys: arrows, Z/X to turn, space to drop, P to pause.</li>
-        <li>The outline shows where the shape will land. A shape that lands can still slide
-          for half a second.</li>
-        <li>Rows score 100, 300, 500 or 800 for 1–4 at once, times the level. Every 10 rows the
-          level goes up and the shapes fall faster.</li>
-        <li>The game ends when the shapes stack up to the top.</li>
+        <li><strong>Glissez</strong> à gauche ou à droite sur le puits pour déplacer la forme,
+          d’une case par case parcourue.</li>
+        <li><strong>Touchez</strong> pour tourner la forme. <strong>Glissez vers le bas</strong> pour
+          la faire descendre, <strong>donnez un coup vers le bas</strong> pour la lâcher d’un coup.</li>
+        <li>Les boutons font pareil : ◀ ▶ déplacer, ⟳ tourner, ▼ descendre, ⤓ lâcher.
+          Clavier : flèches, Z/X pour tourner, espace pour lâcher, P pour la pause.</li>
+        <li>Le contour montre où la forme va atterrir. Une forme posée peut encore glisser
+          pendant une demi-seconde.</li>
+        <li>Les lignes rapportent 100, 300, 500 ou 800 points pour 1 à 4 à la fois, multipliés par
+          le niveau. Toutes les 10 lignes, le niveau monte et les formes tombent plus vite.</li>
+        <li>La partie se termine quand les formes s’empilent jusqu’en haut.</li>
       </ul>
-      <p>Leaving the app pauses the game. It is saved, and waits for you to resume.</p>`,
+      <p>Quitter l’app met la partie en pause. Elle est enregistrée et vous attend.</p>`,
   },
   beforeReload: persist,
 });

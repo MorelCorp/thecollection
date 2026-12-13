@@ -51,7 +51,7 @@ async function loadBoard(page, rows, extra = {}) {
 
 test('menu shows the game as a big icon, and it opens', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('#top-title')).toHaveText('Start here');
+  await expect(page.locator('#top-title')).toHaveText('Pour commencer');
   await expect(page.locator('.top-game')).toHaveCount(Math.min(3, GAMES.length)); // the first games, in catalogue order
   const img = page.locator('.top-game img').first();
   expect((await img.boundingBox()).width).toBeGreaterThan(90);
@@ -59,8 +59,8 @@ test('menu shows the game as a big icon, and it opens', async ({ page }) => {
   await expect(page).toHaveURL(/games\/doubles\/$/);
   await expect(page.locator('.tile')).toHaveCount(2);
   await page.locator('.back').click();
-  await expect(page.locator('#top-title')).toHaveText('Most played');
-  await expect(page.locator('.top-game .plays').first()).toHaveText('1 play');
+  await expect(page.locator('#top-title')).toHaveText('Les plus joués');
+  await expect(page.locator('.top-game .plays').first()).toHaveText('1 partie');
 });
 
 test('board fits the iPhone screen with no scrolling', async ({ page }) => {
@@ -103,8 +103,8 @@ test('reaching 2048 offers to keep going', async ({ page }) => {
   await page.goto('games/doubles/');
   await loadBoard(page, [[1024, 1024, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
   await swipe(page, 'left');
-  await expect(page.locator('#overlay-title')).toHaveText('You made 2048!');
-  await page.getByRole('button', { name: 'Keep going' }).click();
+  await expect(page.locator('#overlay-title')).toHaveText('2048 atteint!');
+  await page.getByRole('button', { name: 'Continuer' }).click();
   await expect(page.locator('#overlay')).toBeHidden();
   expect((await saved(page)).wins).toBe(1);
 });
@@ -112,8 +112,8 @@ test('reaching 2048 offers to keep going', async ({ page }) => {
 test('a full board with no pairs ends the game', async ({ page }) => {
   await page.goto('games/doubles/');
   await loadBoard(page, [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]], { over: true });
-  await expect(page.locator('#overlay-title')).toHaveText('No more moves');
-  await page.locator('#overlay').getByRole('button', { name: 'New game' }).click();
+  await expect(page.locator('#overlay-title')).toHaveText('Plus aucun coup possible');
+  await page.locator('#overlay').getByRole('button', { name: 'Nouvelle partie' }).click();
   await expect(page.locator('.tile')).toHaveCount(2);
   await expect(page.locator('#best')).toHaveText('0');
 });
@@ -129,7 +129,7 @@ test('export and import a backup of the saves', async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   page.on('dialog', (d) => d.accept());
   await page.locator('#import').setInputFiles(path);
-  await expect(page.locator('.top-game .plays').first()).toHaveText('2 plays');
+  await expect(page.locator('.top-game .plays').first()).toHaveText('2 parties');
   await page.goto('games/doubles/');
   await expect(page.locator('#score')).toHaveText('4');
 });
@@ -196,7 +196,7 @@ test('the page takes the colour of the highest tile, text stays readable', async
 test('the help button explains the game', async ({ page }) => {
   await page.goto('games/doubles/');
   await page.locator('.help-btn').click();
-  await expect(page.locator('.help-sheet h2')).toHaveText('How to play Doubles');
-  await page.locator('.help-sheet').getByRole('button', { name: 'Got it' }).click();
+  await expect(page.locator('.help-sheet h2')).toHaveText('Comment jouer à Doubles');
+  await page.locator('.help-sheet').getByRole('button', { name: 'Compris' }).click();
   await expect(page.locator('.help-sheet')).toBeHidden();
 });

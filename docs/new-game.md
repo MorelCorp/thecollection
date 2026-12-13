@@ -8,8 +8,11 @@ specific effect it has.
 
 ```bash
 npm run new-game -- <id> "<Title>" "<tagline for the menu>" "<accent colour>"
-# npm run new-game -- shapes "Shapes" "Fit the falling shapes into full rows." "#2ec4b6"
+# npm run new-game -- formes "Formes" "Guidez les formes qui tombent pour remplir des lignes." "#2ec4b6"
 ```
+
+Everything the player sees is in **French** (title, tagline, buttons, messages, help, aria-labels;
+see AGENTS.md, "Language"). The template is already in French: keep it that way.
 
 This creates a working placeholder game ("tap the lit square") and registers it:
 
@@ -48,14 +51,15 @@ import { gestures, keys, holdRepeat } from '../../js/input.js';
 import { loop } from '../../js/loop.js';                 // real-time games only
 ```
 
-**Saving** (full rules: CLAUDE.md, "Saves"). `gameStore('<id>', { version, defaults, migrations })`
+**Saving** (full rules: AGENTS.md, "Saves"). `gameStore('<id>', { version, defaults, migrations })`
 owns `tc:game:<id>`; `load()` gives the data, `save(data)` writes it. Call `persist()` after every
 move. Once released, a save's shape is a promise: changing it means `version + 1` and a
 `migrations[old]` function.
 
 **Shell.** At the end of the file: `trackSession('<id>')` then
 `startShell({ help: { title, html }, beforeReload: persist })`. `help.html` is the "How to play"
-sheet: the goal, the controls (touch, and keys on a computer), scoring, the end.
+sheet ("Comment jouer à …"), in French: the goal, the controls (touch, and keys on a
+computer), scoring, the end.
 `tests/games.test.mjs` checks every game has it.
 
 **Input** (`js/input.js`):
@@ -105,7 +109,9 @@ Base colours (`css/base.css`): `--bg #12141c`, `--surface #1d2030`, `--surface-2
 `.btn-primary`, `.btn-small`, `.sheet` (a `<dialog>`).
 
 The `--chrome` value is a guess: the e2e smoke test (`tests/e2e/games.spec.js`) fails if the page
-scrolls on an iPhone 15. Also check an iPhone SE (375×667) by hand in the dev tools.
+scrolls on an iPhone 15. Also check an iPhone SE (375×667) by hand in the dev tools: French
+labels are long, so look for buttons that wrap ("Nouvelle partie") and overlay titles that
+take two lines.
 
 **Originality**: a classic genre and its mechanics are fine. Give the game an original name,
 look and icon. Do not copy another game's name, art, colours or music.
@@ -123,4 +129,4 @@ part. Seed a known state through `localStorage` (`tc:game:<id>` = `{ v, data }`)
 another page of the site (the menu, `./`), then open the game. Do not seed on the game page
 and reload: a real-time game saves its own state when the page hides, overwriting the seed.
 
-Release = push to `main`, after bumping `VERSION` in `site/sw.js` (CLAUDE.md, "Releasing").
+Release = push to `main`, after bumping `VERSION` in `site/sw.js` (AGENTS.md, "Releasing").

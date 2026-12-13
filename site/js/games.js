@@ -1,4 +1,5 @@
-// The catalogue: every game in The Collection.
+// The catalogue: every game in La Collection.
+// Titles and taglines are shown to players: write them in French.
 // Paths are relative to the site root. Each game lives in site/games/<id>/
 // and keeps its saves in its own record, tc:game:<id> (see store.js).
 
@@ -6,42 +7,42 @@ export const GAMES = [
   {
     id: 'doubles',
     title: 'Doubles',
-    tagline: 'Slide and merge matching tiles. Reach 2048.',
+    tagline: 'Faites glisser et fusionnez les tuiles identiques. Atteignez 2048.',
     path: 'games/doubles/',
     icon: 'games/doubles/icon.svg',
   },
   {
     id: 'wordy',
     title: 'Wordy',
-    tagline: 'One five-letter word a day, six tries. Play any day since Jan 1, 2026.',
+    tagline: 'Un mot de cinq lettres par jour, en six essais. En français ou en anglais.',
     path: 'games/wordy/',
     icon: 'games/wordy/icon.svg',
   },
   {
     id: 'shapes',
-    title: 'Shapes',
-    tagline: 'Steer the falling shapes into full rows. They speed up as you clear.',
+    title: 'Formes',
+    tagline: 'Guidez les formes qui tombent pour remplir des lignes. Elles accélèrent à mesure.',
     path: 'games/shapes/',
     icon: 'games/shapes/icon.svg',
   },
   {
     id: 'trios',
     title: 'Trios',
-    tagline: 'Line up three of a kind as the columns fall. Chains score big.',
+    tagline: 'Alignez trois gemmes pareilles pendant que les colonnes tombent. Les chaînes rapportent gros.',
     path: 'games/trios/',
     icon: 'games/trios/icon.svg',
   },
   {
     id: 'tenfold',
-    title: 'Tenfold',
-    tagline: 'Place three pieces at a time on a 10×10 grid. Fill rows and columns to clear them.',
+    title: 'Décuple',
+    tagline: 'Placez trois pièces à la fois sur une grille de 10×10. Remplissez lignes et colonnes pour les effacer.',
     path: 'games/tenfold/',
     icon: 'games/tenfold/icon.svg',
   },
   {
     id: 'calendula',
     title: 'Calendula',
-    tagline: 'Cover the calendar with the pieces. Leave only today\'s date showing.',
+    tagline: 'Couvrez le calendrier avec les pièces. Ne laissez voir que la date du jour.',
     path: 'games/calendula/',
     icon: 'games/calendula/icon.svg',
   },

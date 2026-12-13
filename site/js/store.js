@@ -181,7 +181,7 @@ export function exportAll() {
 /** Restore a backup made by exportAll(). Replaces the saves it contains. */
 export function importAll(backupFile) {
   if (backupFile?.app !== 'the-collection' || typeof backupFile.entries !== 'object') {
-    throw new Error('This is not a The Collection backup file.');
+    throw new Error('Ce fichier n’est pas une sauvegarde de La Collection.');
   }
   const ls = storage();
   let n = 0;

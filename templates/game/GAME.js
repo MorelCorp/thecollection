@@ -9,7 +9,7 @@ import { gestures, keys } from '../../js/input.js';
 const GAME_ID = '__ID__';
 
 // Saved as tc:game:__ID__. Bump `version` and add a migration if this shape changes
-// (CLAUDE.md, "Saves"). Released saves must keep loading forever.
+// (AGENTS.md, "Saves"). Released saves must keep loading forever.
 const store = gameStore(GAME_ID, {
   version: 1,
   defaults: () => ({ game: null, best: 0, gamesPlayed: 0 }),
@@ -54,9 +54,9 @@ function render() {
 function renderOverlay() {
   const ov = $('overlay');
   if (!state.over) return (ov.hidden = true);
-  $('overlay-title').textContent = 'Game over';
-  $('overlay-text').textContent = `Score ${state.score} · best ${save.best}`;
-  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="new">New game</button>';
+  $('overlay-title').textContent = 'Partie terminée';
+  $('overlay-text').textContent = `Score : ${state.score} · record : ${save.best}`;
+  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="new">Nouvelle partie</button>';
   ov.hidden = false;
 }
 
@@ -79,7 +79,7 @@ function tapCell(i) {
 }
 
 function newGame(ask = true) {
-  if (ask && state.moves > 0 && !state.over && !confirm('Start a new game? This one will be lost.')) return;
+  if (ask && state.moves > 0 && !state.over && !confirm('Commencer une nouvelle partie? Celle-ci sera perdue.')) return;
   state = startGame();
   persist();
   render();
@@ -107,14 +107,14 @@ render();
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play __TITLE__',
-    html: `<p>TEMPLATE: explain the goal in one sentence.</p>
+    title: 'Comment jouer à __TITLE__',
+    html: `<p>TEMPLATE : le but du jeu en une phrase.</p>
       <ul>
-        <li>How to move or act (touch, and keys on a computer).</li>
-        <li>How you score.</li>
-        <li>How the game ends.</li>
+        <li>Comment jouer (au toucher, et au clavier sur un ordinateur).</li>
+        <li>Comment marquer des points.</li>
+        <li>Comment la partie se termine.</li>
       </ul>
-      <p>Your game is saved after every move.</p>`,
+      <p>La partie est enregistrée après chaque coup.</p>`,
   },
   beforeReload: persist,
 });

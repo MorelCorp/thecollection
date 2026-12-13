@@ -106,6 +106,8 @@ button {
   font-size: 15px;
 }
 .update-bar .btn {
+  flex: none;
+  white-space: nowrap;
   background: var(--accent);
   color: #10121a;
 }

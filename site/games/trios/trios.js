@@ -10,7 +10,7 @@ import { loop } from '../../js/loop.js';
 const GAME_ID = 'trios';
 
 // Saved as tc:game:trios. Bump `version` and add a migration if this shape changes
-// (CLAUDE.md, "Saves"). Released saves must keep loading forever.
+// (AGENTS.md, "Saves"). Released saves must keep loading forever.
 const store = gameStore(GAME_ID, {
   version: 1,
   defaults: () => ({ game: null, best: 0, bestChain: 0, gamesPlayed: 0 }),
@@ -148,7 +148,7 @@ function draw() {
     wctx.textAlign = 'center';
     wctx.shadowColor = '#ff7a59';
     wctx.shadowBlur = cell * 0.4;
-    wctx.fillText(`Chain ×${clearing.chain}`, w / 2, h * 0.35 - p * cell);
+    wctx.fillText(`Chaîne ×${clearing.chain}`, w / 2, h * 0.35 - p * cell);
     wctx.shadowBlur = 0;
     wctx.globalAlpha = 1;
   }
@@ -174,7 +174,7 @@ function renderChrome() {
   $('best').textContent = Math.max(save.best, state.score);
   $('level').textContent = state.level;
   $('gems').textContent = state.cleared;
-  $('pause').textContent = state.paused ? 'Resume' : 'Pause';
+  $('pause').textContent = state.paused ? 'Reprendre' : 'Pause';
   $('pause').disabled = state.over;
   renderOverlay();
 }
@@ -184,15 +184,15 @@ function renderOverlay() {
   const actions = $('overlay-actions');
   if (state.over) {
     const best = state.score > bestAtStart && state.score > 0;
-    $('overlay-title').textContent = 'Game over';
-    $('overlay-text').textContent = `${best ? 'New best! ' : ''}Score ${state.score} · ${state.cleared} gems` +
-      (state.bestChain > 1 ? ` · chain ×${state.bestChain}` : '');
-    actions.innerHTML = '<button class="btn btn-primary" data-act="new">New game</button>';
+    $('overlay-title').textContent = 'Partie terminée';
+    $('overlay-text').textContent = `${best ? 'Nouveau record! ' : ''}Score : ${state.score} · ${state.cleared} gemme${state.cleared > 1 ? 's' : ''}` +
+      (state.bestChain > 1 ? ` · chaîne ×${state.bestChain}` : '');
+    actions.innerHTML = '<button class="btn btn-primary" data-act="new">Nouvelle partie</button>';
     ov.hidden = false;
   } else if (state.paused) {
-    $('overlay-title').textContent = 'Paused';
-    $('overlay-text').textContent = `Level ${state.level} · ${state.cleared} gems`;
-    actions.innerHTML = '<button class="btn btn-primary" data-act="resume">Resume</button>';
+    $('overlay-title').textContent = 'En pause';
+    $('overlay-text').textContent = `Niveau ${state.level} · ${state.cleared} gemme${state.cleared > 1 ? 's' : ''}`;
+    actions.innerHTML = '<button class="btn btn-primary" data-act="resume">Reprendre</button>';
     ov.hidden = false;
   } else {
     ov.hidden = true;
@@ -239,7 +239,7 @@ function pause(on) {
 function newGame(ask = true) {
   if (ask && !state.over && state.pieces > 1) {
     pause(true);
-    if (!confirm('Start a new game? This one will be lost.')) return;
+    if (!confirm('Commencer une nouvelle partie? Celle-ci sera perdue.')) return;
   }
   state = startGame();
   persist();
@@ -315,22 +315,23 @@ if (!state.paused) frames.start();
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play Trios',
-    html: `<p>Stacks of three gems fall into the well. Line up <strong>three or more</strong> of
-      the same gem, across, up and down, or on a diagonal, and they clear.</p>
+    title: 'Comment jouer à Trios',
+    html: `<p>Des piles de trois gemmes tombent dans le puits. Alignez <strong>trois gemmes
+      pareilles ou plus</strong>, à l’horizontale, à la verticale ou en diagonale, et elles
+      disparaissent.</p>
       <ul>
-        <li><strong>Drag</strong> left or right to steer. <strong>Tap</strong> to shuffle the
-          stack: the bottom gem moves to the top. <strong>Drag down</strong> to push it down,
-          <strong>flick down</strong> to drop it at once.</li>
-        <li>The buttons do the same: ◀ ▶ steer, ⟳ shuffle, ▼ push down, ⤓ drop.
-          Keys: arrows, up or X to shuffle, space to drop, P to pause.</li>
-        <li>When gems clear, the ones above fall. If they make a new line, it clears too: a
-          <strong>chain</strong>. Each step of a chain scores more: 10 points a gem, times the
-          step, times the level.</li>
-        <li>Every 30 gems cleared the level goes up and the stacks fall faster.</li>
-        <li>The game ends when a stack cannot fit in the well.</li>
+        <li><strong>Glissez</strong> à gauche ou à droite pour déplacer la pile. <strong>Touchez</strong>
+          pour la mélanger : la gemme du bas passe en haut. <strong>Glissez vers le bas</strong> pour
+          la faire descendre, <strong>donnez un coup vers le bas</strong> pour la lâcher d’un coup.</li>
+        <li>Les boutons font pareil : ◀ ▶ déplacer, ⟳ mélanger, ▼ descendre, ⤓ lâcher.
+          Clavier : flèches, haut ou X pour mélanger, espace pour lâcher, P pour la pause.</li>
+        <li>Quand des gemmes disparaissent, celles du dessus tombent. Si elles forment une nouvelle
+          ligne, elle disparaît aussi : c’est une <strong>chaîne</strong>. Chaque étape d’une chaîne
+          rapporte plus : 10 points par gemme, multipliés par l’étape et par le niveau.</li>
+        <li>Toutes les 30 gemmes, le niveau monte et les piles tombent plus vite.</li>
+        <li>La partie se termine quand une pile n’a plus la place d’entrer dans le puits.</li>
       </ul>
-      <p>Leaving the app pauses the game. It is saved, and waits for you to resume.</p>`,
+      <p>Quitter l’app met la partie en pause. Elle est enregistrée et vous attend.</p>`,
   },
   beforeReload: persist,
 });

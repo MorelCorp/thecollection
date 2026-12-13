@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Calendula · The Collection</title>
+    <title>Calendula · La Collection</title>
     <link rel="manifest" href="../../manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
@@ -29,33 +29,33 @@
 
     <header class="bar">
       <div class="nav">
-        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
         <button type="button" class="btn help-btn"></button>
       </div>
       <h1>Calendula</h1>
       <div class="scores">
         <div class="score-box">
-          <span class="label">Time</span>
+          <span class="label">Temps</span>
           <span class="value" id="time">0:00</span>
         </div>
         <div class="score-box">
-          <span class="label">Solved</span>
+          <span class="label">Résolus</span>
           <span class="value" id="solved">0</span>
         </div>
       </div>
     </header>
 
     <div class="actions datebar">
-      <button id="prev" type="button" class="btn btn-small" aria-label="Previous day">‹</button>
-      <button id="date" type="button" class="btn btn-small date-label" aria-label="Back to today"></button>
-      <button id="next" type="button" class="btn btn-small" aria-label="Next day">›</button>
+      <button id="prev" type="button" class="btn btn-small" aria-label="Jour précédent">‹</button>
+      <button id="date" type="button" class="btn btn-small date-label" aria-label="Revenir à aujourd’hui"></button>
+      <button id="next" type="button" class="btn btn-small" aria-label="Jour suivant">›</button>
       <span class="spacer"></span>
-      <button id="hint" type="button" class="btn btn-small">Hint</button>
-      <button id="reset" type="button" class="btn btn-small">Reset</button>
+      <button id="hint" type="button" class="btn btn-small">Indice</button>
+      <button id="reset" type="button" class="btn btn-small">Vider</button>
     </div>
 
     <main class="play" id="play">
-      <div class="board" id="board" aria-label="Calendar board">
+      <div class="board" id="board" aria-label="Calendrier">
         <div class="layer" id="cells"></div>
         <div class="layer" id="pieces"></div>
         <div class="layer" id="marks"></div>
@@ -67,13 +67,13 @@
       </div>
     </main>
 
-    <div class="tray" id="tray" aria-label="Pieces"></div>
+    <div class="tray" id="tray" aria-label="Pièces"></div>
 
     <div class="controls">
-      <button id="rot" type="button" class="btn" aria-label="Rotate the selected piece">↻ <span>Rotate</span></button>
-      <button id="flip" type="button" class="btn" aria-label="Flip the selected piece">⇋ <span>Flip</span></button>
+      <button id="rot" type="button" class="btn" aria-label="Tourner la pièce choisie">↻ <span>Tourner</span></button>
+      <button id="flip" type="button" class="btn" aria-label="Retourner la pièce choisie">⇋ <span>Retourner</span></button>
     </div>
 
-    <p class="hint" id="msg">Drag the pieces onto the calendar. Tap one to select it.</p>
+    <p class="hint" id="msg">Glissez les pièces sur le calendrier. Touchez-en une pour la choisir.</p>
   </body>
 </html>

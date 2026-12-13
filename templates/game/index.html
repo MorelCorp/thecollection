@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>__TITLE__ · The Collection</title>
+    <title>__TITLE__ · La Collection</title>
     <link rel="manifest" href="../../manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
@@ -19,7 +19,7 @@
   <body>
     <header class="bar">
       <div class="nav">
-        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
         <button type="button" class="btn help-btn"></button>
       </div>
       <h1>__TITLE__</h1>
@@ -29,18 +29,18 @@
           <span class="value" id="score">0</span>
         </div>
         <div class="score-box">
-          <span class="label">Best</span>
+          <span class="label">Record</span>
           <span class="value" id="best">0</span>
         </div>
       </div>
     </header>
 
     <div class="actions">
-      <button id="new" type="button" class="btn btn-small">New game</button>
+      <button id="new" type="button" class="btn btn-small">Nouvelle partie</button>
     </div>
 
     <main class="play" id="play">
-      <div class="board" id="board" role="grid" aria-label="Game board">
+      <div class="board" id="board" role="grid" aria-label="Plateau de jeu">
         <div class="overlay" id="overlay" hidden>
           <p class="overlay-title" id="overlay-title"></p>
           <p class="overlay-text" id="overlay-text"></p>
@@ -49,6 +49,6 @@
       </div>
     </main>
 
-    <p class="hint">Tap the lit square. Miss and it is over.</p>
+    <p class="hint">Touchez la case allumée. Ratez-la et c’est fini.</p>
   </body>
 </html>

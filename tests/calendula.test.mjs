@@ -6,7 +6,7 @@ import * as L from '../site/games/calendula/logic.js';
 test('the board: 53 cells, every label once, ten pentominoes cover all but the date', () => {
   const labels = L.LABELS.filter((x) => x !== null);
   assert.equal(labels.length, 53);
-  for (const x of ['Jan', 'Dec', 'Mon', 'Sun', '1', '30', '31']) assert.equal(labels.filter((l) => l === x).length, 1, x);
+  for (const x of ['Jan', 'Mars', 'Déc', 'Lun', 'Mar', 'Dim', '1', '30', '31']) assert.equal(labels.filter((l) => l === x).length, 1, x);
   assert.equal(L.PIECES.length, 10);
   for (const p of L.PIECES) assert.equal(p.cells.length, 5, p.id);
   assert.equal(labels.length - 3, 50);
@@ -14,8 +14,8 @@ test('the board: 53 cells, every label once, ten pentominoes cover all but the d
 
 test('a date leaves its month, day and weekday showing', () => {
   const [m, d, w] = L.targets('2026-12-12'); // a Saturday
-  assert.deepEqual([L.LABELS[m], L.LABELS[d], L.LABELS[w]], ['Dec', '12', 'Sat']);
-  assert.equal(L.label('2026-12-12'), 'Sat Dec 12');
+  assert.deepEqual([L.LABELS[m], L.LABELS[d], L.LABELS[w]], ['Déc', '12', 'Sam']);
+  assert.equal(L.label('2026-12-12'), 'Sam 12 déc');
   assert.equal(L.addDays('2026-12-31', 1), '2027-01-01');
   assert.equal(L.parseKey('2026-02-30'), null);
 });

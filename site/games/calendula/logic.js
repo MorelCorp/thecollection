@@ -9,8 +9,10 @@
 export const W = 7;
 export const H = 8;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+// Shown on the board, so in French. Every label must be unique (mars is 'Mars', not 'Mar'
+// which is mardi).
+const MONTHS = ['Jan', 'Fév', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 export const FLOWER = '✿';
 
 /**
@@ -103,7 +105,7 @@ export function targets(key) {
 
 export function label(key) {
   const d = parseKey(key);
-  return `${WEEKDAYS[(d.getDay() + 6) % 7]} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+  return `${WEEKDAYS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()}`;
 }
 
 // ---- State ---------------------------------------------------------------------

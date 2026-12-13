@@ -1,4 +1,4 @@
-// The Collection: menu page. Big icons for the 3 most played games, then all games.
+// La Collection: menu page. Big icons for the 3 most played games, then all games.
 
 import { GAMES } from './games.js';
 import { meta, rankGames, exportAll, importAll } from './store.js';
@@ -11,7 +11,7 @@ function esc(s) {
 }
 
 function playsLabel(n) {
-  return n === 0 ? 'New' : n === 1 ? '1 play' : `${n} plays`;
+  return n === 0 ? 'Nouveau' : n === 1 ? '1 partie' : `${n} parties`;
 }
 
 function timeLabel(ms) {
@@ -25,7 +25,7 @@ function render() {
   const ranked = rankGames(GAMES, stats);
   const anyPlayed = ranked.some((g) => stats[g.id]?.plays > 0);
 
-  $('#top-title').textContent = anyPlayed ? 'Most played' : 'Start here';
+  $('#top-title').textContent = anyPlayed ? 'Les plus joués' : 'Pour commencer';
   $('#top').innerHTML = ranked
     .slice(0, 3)
     .map((g) => {
@@ -55,12 +55,12 @@ function render() {
 
 async function exportBackup() {
   const json = JSON.stringify(exportAll(), null, 2);
-  const name = `the-collection-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const name = `la-collection-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([json], name, { type: 'application/json' });
   // On iPhone the share sheet lets the player save the file to Files or send it.
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'The Collection backup' });
+      await navigator.share({ files: [file], title: 'Sauvegarde de La Collection' });
       return;
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -79,12 +79,12 @@ async function importBackup(e) {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (!confirm('Replace the saves on this device with this backup?')) return;
+    if (!confirm('Remplacer les parties de cet appareil par cette sauvegarde?')) return;
     const n = importAll(data);
-    alert(`Restored ${n} saved item${n === 1 ? '' : 's'}.`);
+    alert(n === 1 ? '1 élément restauré.' : `${n} éléments restaurés.`);
     render();
   } catch (err) {
-    alert(err.message || 'Could not read this file.');
+    alert(err instanceof SyntaxError ? 'Ce fichier est illisible.' : err.message || 'Ce fichier est illisible.');
   }
 }
 

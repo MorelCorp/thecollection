@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Trios · The Collection</title>
+    <title>Trios · La Collection</title>
     <link rel="manifest" href="../../manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
@@ -19,7 +19,7 @@
   <body>
     <header class="bar">
       <div class="nav">
-        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
         <button type="button" class="btn help-btn"></button>
       </div>
       <h1>Trios</h1>
@@ -29,7 +29,7 @@
           <span class="value" id="score">0</span>
         </div>
         <div class="score-box">
-          <span class="label">Best</span>
+          <span class="label">Record</span>
           <span class="value" id="best">0</span>
         </div>
       </div>
@@ -37,12 +37,12 @@
 
     <div class="actions">
       <button id="pause" type="button" class="btn btn-small">Pause</button>
-      <button id="new" type="button" class="btn btn-small">New game</button>
+      <button id="new" type="button" class="btn btn-small">Nouvelle partie</button>
     </div>
 
     <main class="play" id="play">
       <div class="stage">
-        <div class="board" id="board" aria-label="Game board">
+        <div class="board" id="board" aria-label="Plateau de jeu">
           <canvas id="well"></canvas>
           <div class="overlay" id="overlay" hidden>
             <p class="overlay-title" id="overlay-title"></p>
@@ -52,15 +52,15 @@
         </div>
         <aside class="side">
           <div class="panel">
-            <span class="label">Next</span>
+            <span class="label">Suivant</span>
             <canvas id="next"></canvas>
           </div>
           <div class="panel">
-            <span class="label">Level</span>
+            <span class="label">Niveau</span>
             <span class="value" id="level">1</span>
           </div>
           <div class="panel">
-            <span class="label">Gems</span>
+            <span class="label">Gemmes</span>
             <span class="value" id="gems">0</span>
           </div>
         </aside>
@@ -68,13 +68,13 @@
     </main>
 
     <div class="controls">
-      <button id="c-left" type="button" class="btn" aria-label="Move left">◀</button>
-      <button id="c-turn" type="button" class="btn" aria-label="Shuffle">⟳</button>
-      <button id="c-right" type="button" class="btn" aria-label="Move right">▶</button>
-      <button id="c-down" type="button" class="btn" aria-label="Move down">▼</button>
-      <button id="c-drop" type="button" class="btn" aria-label="Drop">⤓</button>
+      <button id="c-left" type="button" class="btn" aria-label="Vers la gauche">◀</button>
+      <button id="c-turn" type="button" class="btn" aria-label="Mélanger">⟳</button>
+      <button id="c-right" type="button" class="btn" aria-label="Vers la droite">▶</button>
+      <button id="c-down" type="button" class="btn" aria-label="Descendre">▼</button>
+      <button id="c-drop" type="button" class="btn" aria-label="Lâcher">⤓</button>
     </div>
 
-    <p class="hint">Drag to steer · tap to shuffle · flick down to drop</p>
+    <p class="hint">Glissez pour déplacer · touchez pour mélanger · coup vers le bas pour lâcher</p>
   </body>
 </html>

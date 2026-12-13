@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Wordy · The Collection</title>
+    <title>Wordy · La Collection</title>
     <link rel="manifest" href="../../manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
@@ -18,29 +18,30 @@
   <body>
     <header class="bar">
       <div class="nav">
-        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
+        <button id="lang-btn" type="button" class="btn btn-small icon-btn lang-btn">FR</button>
       </div>
       <h1>Wordy</h1>
       <div class="tools">
         <button type="button" class="btn help-btn"></button>
-        <button id="stats-btn" type="button" class="btn btn-small icon-btn" aria-label="Statistics">
+        <button id="stats-btn" type="button" class="btn btn-small icon-btn" aria-label="Statistiques">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2" /></svg>
         </button>
       </div>
     </header>
 
-    <nav class="datebar" aria-label="Puzzle date">
-      <button id="prev-day" type="button" class="btn btn-small step" aria-label="Previous day">‹</button>
+    <nav class="datebar" aria-label="Date de la grille">
+      <button id="prev-day" type="button" class="btn btn-small step" aria-label="Jour précédent">‹</button>
       <button id="date-btn" type="button" class="date-btn" aria-haspopup="dialog">
-        <span class="date-num" id="date-num">Puzzle #1</span>
-        <span class="date-text"><span id="date-text">January 1, 2026</span> <span class="caret">▾</span></span>
+        <span class="date-num" id="date-num">Grille nº 1</span>
+        <span class="date-text"><span id="date-text">1 janvier 2026</span> <span class="caret">▾</span></span>
       </button>
-      <button id="next-day" type="button" class="btn btn-small step" aria-label="Next day">›</button>
+      <button id="next-day" type="button" class="btn btn-small step" aria-label="Jour suivant">›</button>
     </nav>
 
     <main class="play">
       <div class="board-wrap">
-        <div class="board" id="board" role="grid" aria-label="Guesses"></div>
+        <div class="board" id="board" role="grid" aria-label="Essais"></div>
       </div>
       <p class="toast" id="toast" role="status" aria-live="polite"></p>
     </main>
@@ -49,39 +50,40 @@
       <p class="result-title" id="result-title"></p>
       <p class="result-text" id="result-text"></p>
       <div class="result-actions">
-        <button id="share" type="button" class="btn btn-primary">Share</button>
-        <button id="other-day" type="button" class="btn">Other days</button>
+        <button id="share" type="button" class="btn btn-primary">Partager</button>
+        <button id="other-day" type="button" class="btn">Autres jours</button>
       </div>
     </section>
 
-    <div class="keyboard" id="keyboard" aria-label="Keyboard"></div>
+    <div class="keyboard" id="keyboard" aria-label="Clavier"></div>
 
-    <dialog class="sheet" id="calendar" aria-label="Choose a day">
+    <dialog class="sheet" id="calendar" aria-label="Choisir un jour">
       <div class="sheet-head">
-        <button id="cal-prev" type="button" class="btn btn-small step" aria-label="Previous month">‹</button>
-        <h2 id="cal-title">January 2026</h2>
-        <button id="cal-next" type="button" class="btn btn-small step" aria-label="Next month">›</button>
+        <button id="cal-prev" type="button" class="btn btn-small step" aria-label="Mois précédent">‹</button>
+        <h2 id="cal-title">janvier 2026</h2>
+        <button id="cal-next" type="button" class="btn btn-small step" aria-label="Mois suivant">›</button>
       </div>
-      <div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-dow" aria-hidden="true"><span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span></div>
       <div class="cal-grid" id="cal-grid" role="grid"></div>
       <p class="cal-legend">
-        <span><i class="swatch won"></i>Solved</span>
-        <span><i class="swatch lost"></i>Missed</span>
-        <span><i class="swatch playing"></i>Started</span>
+        <span><i class="swatch won"></i>Trouvé</span>
+        <span><i class="swatch lost"></i>Raté</span>
+        <span><i class="swatch playing"></i>Commencé</span>
       </p>
       <div class="sheet-actions">
-        <button id="cal-today" type="button" class="btn">Today</button>
-        <button type="button" class="btn btn-primary" data-close>Close</button>
+        <button id="cal-today" type="button" class="btn">Aujourd’hui</button>
+        <button type="button" class="btn btn-primary" data-close>Fermer</button>
       </div>
     </dialog>
 
-    <dialog class="sheet" id="stats" aria-label="Statistics">
-      <h2>Statistics</h2>
+    <dialog class="sheet" id="stats" aria-label="Statistiques">
+      <h2>Statistiques</h2>
+      <p class="stats-lang" id="stats-lang"></p>
       <div class="stat-row" id="stat-row"></div>
-      <h3>Guesses</h3>
+      <h3>Essais</h3>
       <div class="dist" id="dist"></div>
       <div class="sheet-actions">
-        <button type="button" class="btn btn-primary" data-close>Close</button>
+        <button type="button" class="btn btn-primary" data-close>Fermer</button>
       </div>
     </dialog>
   </body>

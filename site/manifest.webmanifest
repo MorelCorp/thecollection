@@ -1,7 +1,8 @@
 {
-  "name": "The Collection",
+  "name": "La Collection",
   "short_name": "Collection",
-  "description": "A library of small games.",
+  "description": "Une collection de petits jeux.",
+  "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

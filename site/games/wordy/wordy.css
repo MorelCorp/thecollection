@@ -58,6 +58,18 @@ body > * {
   min-height: 44px;
   padding: 0;
 }
+.lang-btn {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.stats-lang {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
 .icon-btn svg,
 .key svg {
   width: 22px;
@@ -288,7 +300,7 @@ body > * {
 .key.wide {
   flex: 1.6 1 0;
   max-width: 68px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .key:active {
   filter: brightness(1.3);

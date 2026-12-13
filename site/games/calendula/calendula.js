@@ -10,7 +10,7 @@ const GAME_ID = 'calendula';
 const KEEP_BOARDS = 60; // unfinished boards kept (the most recent dates)
 
 // Saved as tc:game:calendula. Bump `version` and add a migration if this shape changes
-// (CLAUDE.md, "Saves"). Released saves must keep loading forever.
+// (AGENTS.md, "Saves"). Released saves must keep loading forever.
 //   boards: { 'YYYY-MM-DD': state (logic.js) }   boards touched, solved or not
 //   solved: { 'YYYY-MM-DD': { ms, hints } }        every day ever solved
 const store = gameStore(GAME_ID, {
@@ -168,7 +168,7 @@ function renderTray() {
   if (!tray.children.length) {
     const e = document.createElement('p');
     e.className = 'tray-empty';
-    e.textContent = state.solved ? 'Solved!' : 'All pieces are on the board.';
+    e.textContent = state.solved ? 'Résolu!' : 'Toutes les pièces sont sur le calendrier.';
     tray.append(e);
   }
   tray.scrollLeft = keepScroll;
@@ -197,10 +197,10 @@ function fmt(ms) {
 function renderOverlay() {
   const ov = $('overlay');
   if (!(state.solved && showOverlay)) return (ov.hidden = true);
-  $('overlay-title').textContent = 'Solved!';
-  const hints = state.hints ? ` · ${state.hints} hint${state.hints > 1 ? 's' : ''}` : '';
-  $('overlay-text').textContent = `${L.label(state.date)} in ${fmt(state.ms)}${hints}`;
-  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="close">See the board</button>';
+  $('overlay-title').textContent = 'Résolu!';
+  const hints = state.hints ? ` · ${state.hints} indice${state.hints > 1 ? 's' : ''}` : '';
+  $('overlay-text').textContent = `${L.label(state.date)} en ${fmt(state.ms)}${hints}`;
+  $('overlay-actions').innerHTML = '<button class="btn btn-primary" data-act="close">Voir le calendrier</button>';
   ov.hidden = false;
 }
 
@@ -217,7 +217,7 @@ function update(next, { top } = {}) {
   if (state.solved && !wasSolved) {
     sel = null;
     showOverlay = true;
-    say('Solved! Come back tomorrow for a new date.');
+    say('Résolu! Revenez demain pour une nouvelle date.');
   }
   persist();
   render();
@@ -241,13 +241,13 @@ function goTo(date) {
   sel = null;
   order = [];
   showOverlay = false;
-  say(state.solved ? 'Solved. Your board is below.' : 'Drag the pieces onto the calendar. Tap one to select it.');
+  say(state.solved ? 'Résolu. Votre calendrier est ci-dessous.' : 'Glissez les pièces sur le calendrier. Touchez-en une pour la choisir.');
   render();
 }
 
 function reset() {
   if (state.solved || !state.pieces.some((p) => p.at)) return;
-  if (!confirm('Put every piece back in the tray?')) return;
+  if (!confirm('Remettre toutes les pièces dans le plateau?')) return;
   sel = null;
   update({ ...state, pieces: state.pieces.map((p) => ({ ...p, at: null })), moves: state.moves + 1 });
 }
@@ -260,7 +260,7 @@ function hint() {
   if (state.solved) return;
   const { bad, covers } = L.analyze(state);
   const good = state.pieces.map((_, i) => i).filter((i) => state.pieces[i].at && !bad[i].length && !covers[i].length);
-  if (!L.solve(state.date)) return say('No solution exists for this date, sorry: it happens a few days a year.');
+  if (!L.solve(state.date)) return say('Désolé, cette date n’a pas de solution : ça arrive quelques jours par année.');
   let sol = L.solve(state.date, state, good);
   if (!sol) {
     const wrong = good.find((j) => L.solve(state.date, state, good.filter((k) => k !== j)));
@@ -268,11 +268,11 @@ function hint() {
     if (wrong !== undefined) {
       next = L.unplace(next, wrong);
       sel = wrong;
-      say('Hint: that piece could not stay there. It went back to the tray.');
+      say('Indice : cette pièce ne pouvait pas rester là. Elle est retournée dans le plateau.');
     } else {
       next = { ...next, pieces: next.pieces.map((p) => ({ ...p, at: null })), moves: next.moves + 1 };
       sel = null;
-      say('Hint: no solution keeps these pieces. All of them went back to the tray.');
+      say('Indice : aucune solution ne garde ces pièces. Elles sont toutes retournées dans le plateau.');
     }
     return update(next);
   }
@@ -293,7 +293,7 @@ function hint() {
   next = L.place(next, i, ...p.at); // re-check for "solved"
   next.moves -= 1;
   sel = i;
-  say('Hint: one piece placed.');
+  say('Indice : une pièce placée.');
   update(next, { top: i });
   piecesLayer.querySelector(`[data-piece="${i}"]`)?.classList.add('hinted');
 }
@@ -535,21 +535,28 @@ render();
 trackSession(GAME_ID);
 startShell({
   help: {
-    title: 'How to play Calendula',
-    html: `<p>Cover the whole calendar with the ten pieces, leaving only today's
-      <b>month</b>, <b>day</b> and <b>weekday</b> showing (the dashed cells).
-      A new date means a new puzzle (a very few dates have no solution: Hint will tell you).</p>
+    title: 'Comment jouer à Calendula',
+    html: `<p>Couvrez tout le calendrier avec les dix pièces, en ne laissant voir que le
+      <b>mois</b>, le <b>jour</b> et le <b>jour de la semaine</b> d’aujourd’hui (les cases en
+      pointillé). Une nouvelle date, c’est un nouveau casse-tête (de très rares dates n’ont pas de
+      solution : Indice vous le dira).</p>
       <ul>
-        <li><b>Take a piece</b>: drag it up out of the tray at the bottom. Drag the tray sideways to see all the pieces.</li>
-        <li><b>Move it</b>: drag it on the board. Drag it off the board to send it back to the tray.</li>
-        <li><b>Select it</b>: tap a piece on the board (it lights up). The last piece you touched stays selected.</li>
-        <li><b>Turn it</b>: <b>↻ Rotate</b>, or tap the selected piece again. In the tray, a tap turns it.</li>
-        <li><b>Flip it</b> over: <b>⇋ Flip</b> flips the selected piece.</li>
-        <li>Striped cells hang off the board or overlap another piece: fix them to finish.</li>
-        <li>Stuck? <b>Hint</b> places one piece for you. ‹ › change the date; tap the date to come back to today.</li>
-        <li>On a computer: R rotates, F flips, ← → change the date.</li>
+        <li><b>Prendre une pièce</b> : tirez-la vers le haut hors du plateau du bas. Faites
+          glisser le plateau de côté pour voir toutes les pièces.</li>
+        <li><b>La déplacer</b> : glissez-la sur le calendrier. Sortez-la du calendrier pour la
+          renvoyer dans le plateau.</li>
+        <li><b>La choisir</b> : touchez une pièce sur le calendrier (elle s’allume). La dernière
+          pièce touchée reste choisie.</li>
+        <li><b>La tourner</b> : <b>↻ Tourner</b>, ou touchez encore la pièce choisie. Dans le
+          plateau, une touche la tourne.</li>
+        <li><b>La retourner</b> : <b>⇋ Retourner</b> retourne la pièce choisie.</li>
+        <li>Les cases hachurées dépassent du calendrier ou chevauchent une autre pièce :
+          corrigez-les pour finir.</li>
+        <li>Coincé? <b>Indice</b> place une pièce pour vous. ‹ › changent la date ; touchez la
+          date pour revenir à aujourd’hui. <b>Vider</b> remet toutes les pièces dans le plateau.</li>
+        <li>Sur un ordinateur : R tourne, F retourne, ← → changent la date.</li>
       </ul>
-      <p>Your board is saved after every move. The clock runs while you play.</p>`,
+      <p>Votre calendrier est enregistré après chaque coup. Le chrono tourne pendant que vous jouez.</p>`,
   },
   beforeReload: persist,
 });

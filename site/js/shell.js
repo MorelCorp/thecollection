@@ -54,8 +54,8 @@ function showUpdateBar(onUpdate) {
   const bar = document.createElement('div');
   bar.className = 'update-bar';
   bar.setAttribute('role', 'status');
-  bar.innerHTML = `<span>A new version is ready.</span>
-    <button type="button" class="btn btn-small">Update</button>`;
+  bar.innerHTML = `<span>Une nouvelle version est prête.</span>
+    <button type="button" class="btn btn-small">Mettre à jour</button>`;
   bar.querySelector('button').addEventListener('click', onUpdate);
   document.body.append(bar);
 }
