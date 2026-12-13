@@ -22,6 +22,17 @@ test('anchors: one per feature, inside the tile, for every rotation', () => {
   }
 });
 
+test('anchors: habitant spots on one tile never overlap', () => {
+  for (const t of TILE_IDS) {
+    for (let r = 0; r < 4; r++) {
+      const a = anchors(t, r);
+      for (let i = 0; i < a.length; i++)
+        for (let j = i + 1; j < a.length; j++)
+          assert.ok(Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y) >= 28, `${t}${r}: ${i}/${j}`);
+    }
+  }
+});
+
 test('shields: one per shield feature; tile markup has no NaN', () => {
   for (const t of TILE_IDS) {
     const n = TILES[t].features.filter((f) => f.shield).length;

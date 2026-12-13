@@ -144,9 +144,8 @@ function tileAt(x, y) {
 function habMarkup(h, cx, cy, extra = '') {
   const t = tileAt(h.x, h.y);
   const a = anchors(t.t, t.rot)[h.feature];
-  const lying = a.type === 'field';
-  return `<g transform="translate(${h.x * 100 + a.x} ${h.y * 100 + a.y}) scale(1.7)"${extra}>` +
-    `<use href="#hab-${h.player}"${lying ? ' transform="rotate(90)"' : ''}/></g>`;
+  return `<g transform="translate(${h.x * 100 + a.x} ${h.y * 100 + a.y}) scale(1.5)"${extra}>` +
+    `<use href="#hab-${h.player}"/></g>`;
 }
 
 function renderMap() {
@@ -202,8 +201,9 @@ function renderMap() {
       const x = t.x * 100 + an[f].x;
       const y = t.y * 100 + an[f].y;
       hspots.push({ f, x, y });
-      hm += `<g class="hspot" data-f="${f}" transform="translate(${x} ${y})"><circle class="hring" r="21"/>` +
-        `<g transform="scale(1.7)"><use href="#hab-0"${an[f].type === 'field' ? ' transform="rotate(90)"' : ''}/></g></g>`;
+      // Every spot: a faded upright habitant (head up), gently pulsing. No rings: less clutter.
+      hm += `<g class="hspot" data-f="${f}" transform="translate(${x} ${y})">` +
+        `<circle class="hhit" r="16"/><g transform="scale(1.5)"><use href="#hab-0"/></g></g>`;
     }
   }
   hs.innerHTML = hm;
@@ -646,7 +646,7 @@ startShell({
       <ul>
         <li>Touchez une case en pointillé : la tuile s’y pose. Touchez-la encore (ou « Tourner », touche R) pour la tourner, puis « Valider » (Entrée). Touchez une autre case pour la déplacer.</li>
         <li>Les côtés qui se touchent doivent s’accorder : rue avec rue, quartier avec quartier, champ avec champ. Une tuile qui ne se pose nulle part est défaussée.</li>
-        <li>Puis, si vous voulez, touchez un point pour placer un habitant sur la tuile (ou « Passer »). Sur un champ, c’est un fermier couché. Il faut que la rue, le quartier ou le champ n’ait encore aucun habitant. Vous en avez 7.</li>
+        <li>Puis, si vous voulez, touchez un point pour placer un habitant sur la tuile (ou « Passer »). Sur un champ, c’est un fermier. Il faut que la rue, le quartier ou le champ n’ait encore aucun habitant. Vous en avez 7.</li>
       </ul>
       <h3>Qui marque</h3>
       <ul>

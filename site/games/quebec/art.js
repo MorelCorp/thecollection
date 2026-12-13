@@ -165,7 +165,7 @@ export function anchors(type, rot) {
   const t = rotateTile(type, rot);
   const hasChurch = t.features.some((f) => f.type === 'church');
   const avg = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
-  return t.features.map((f) => {
+  const out = t.features.map((f) => {
     let p;
     if (f.type === 'church') p = [50, 54];
     else if (f.type === 'city') p = avg(f.slots.map((n) => INNER[n]));
@@ -180,10 +180,51 @@ export function anchors(type, rot) {
         p = [50 + (e[0] - 50) * k, 50 + (e[1] - 50) * k];
       }
     } else {
-      p = hasChurch ? [78, 78] : avg(f.slots.map((h) => HALF[h]));
+      const halves = f.slots.map((h) => HALF[h]);
+      p = hasChurch ? [78, 78] : avg(halves);
+      // A field split in two strips (e.g. between a city and a road): sit on one strip, not
+      // in the middle where the road is.
+      if (!hasChurch) {
+        const dist = (h) => Math.hypot(h[0] - p[0], h[1] - p[1]);
+        const near = halves.reduce((m, h) => (dist(h) < dist(m) ? h : m));
+        if (dist(near) > 25 && f.slots.length <= 2) p = near;
+      }
     }
     return { type: f.type, x: p[0], y: p[1] };
   });
+  return spread(out);
+}
+
+/** Push spots that would overlap apart (fields give way; roads and cities barely move). */
+function spread(pts) {
+  const MIN = 30;
+  const give = (p) => (p.type === 'field' ? 1 : 0.15);
+  for (let it = 0; it < 30; it++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i];
+      const b = pts[j];
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      let d = Math.hypot(dx, dy);
+      if (d >= MIN) continue;
+      if (d < 0.01) { dx = 1; dy = 0.5; d = Math.hypot(dx, dy); }
+      const push = MIN - d;
+      const ga = give(a);
+      const gb = give(b);
+      const ka = (push * ga) / (ga + gb);
+      const kb = (push * gb) / (ga + gb);
+      a.x -= (dx / d) * ka; a.y -= (dy / d) * ka;
+      b.x += (dx / d) * kb; b.y += (dy / d) * kb;
+      for (const p of [a, b]) {
+        p.x = Math.min(86, Math.max(14, p.x));
+        p.y = Math.min(86, Math.max(16, p.y));
+      }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return pts;
 }
 
 /** Where each ★ shield of tile `type` turned `rot` sits (upright), in the tile's 0–100 frame. */
