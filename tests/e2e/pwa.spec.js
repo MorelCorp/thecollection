@@ -1,6 +1,7 @@
 // Offline play and updates. Chromium only: Playwright cannot drive service
 // workers in WebKit. The service worker code is standard and runs the same on iOS.
 import { test, expect } from '@playwright/test';
+import { GAMES } from '../../site/js/games.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,7 +20,7 @@ test('works offline once installed', async ({ page, context }) => {
   await page.goto('games/wordy/');
   await expect(page.locator('.key')).toHaveCount(28);
   await page.goto('./');
-  await expect(page.locator('.top-game')).toHaveCount(2);
+  await expect(page.locator('.top-game')).toHaveCount(Math.min(3, GAMES.length));
 });
 
 test('an update keeps the saved game', async ({ page }) => {

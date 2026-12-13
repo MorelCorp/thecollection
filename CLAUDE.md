@@ -15,11 +15,15 @@ site/
   js/store.js        all persistence (localStorage, versioned records, migrations, backup)
   js/shell.js        shared by every page: service worker + update bar, play/time tracking
   css/base.css       shared look (colours, buttons, safe areas)
+  css/game.css, js/input.js, js/loop.js   game kit (see docs/new-game.md)
   sw.js              service worker: VERSION + ASSETS precache list
   manifest.webmanifest, icons/   (icons from scripts/make-icons.py)
   games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
+templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
+docs/new-game.md     how to make a game: read this, not the other games
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
-scripts/serve.mjs    static dev server; make-icons.py; make-wordy-words.py (ran once, see below)
+scripts/             serve.mjs (dev server), new-game.mjs (scaffold), make-icons.py,
+                     make-wordy-words.py (ran once, see below)
 ```
 
 **Wordy's words are frozen.** `site/games/wordy/words.js` lists the answers in day order
@@ -56,14 +60,14 @@ bad answer by replacing that one word in place. `tests/wordy.test.mjs` pins a fe
 
 ## Adding a game
 
-`site/games/<id>/` (copy the structure of `doubles/`), an entry in `js/games.js`, its files in
-`sw.js` ASSETS. The page imports `../../js/store.js` and `../../js/shell.js`, calls
-`trackSession(id)` and `startShell({ beforeReload: save, help: { title, html } })`, and has a
-back link to `../../` and an empty `<button class="btn help-btn">` in its header (next to the back
-link, or with the game's other square buttons on the right)
-(`js/help.js` draws the icon and opens `help` in a sheet explaining the game: every game has one,
-`tests/games.test.mjs` checks it).
-Keep game rules in a DOM-free `logic.js` with unit tests. Give each game an original name and look.
+`npm run new-game -- <id> "<Title>" "<tagline>" "<colour>"`, then follow
+**[docs/new-game.md](docs/new-game.md)**: the whole contract (files, saving, shell, input, loop,
+layout, tests). **Do not read the other games to start a new one**; the doc and `templates/game/`
+are enough. Shared kit: `css/game.css` (page layout), `js/input.js` (gestures, keys),
+`js/loop.js` (frame loop that pauses when hidden). Every game has a back link to `../../`, a
+`.help-btn` and `startShell({ help })` (`tests/games.test.mjs`), and passes the generic e2e smoke
+test (`tests/e2e/games.spec.js`). Rules live in a DOM-free `logic.js` with unit tests. Give each
+game an original name and look. Doubles and Wordy predate the kit and do not use `game.css`.
 
 ## iPhone UI
 

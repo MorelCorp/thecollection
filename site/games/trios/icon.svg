@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><radialGradient id="bg" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#2c1b46"/><stop offset="1" stop-color="#0f0d18"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <rect x="14" y="47" width="92" height="26" rx="13" fill="#ff7a59" fill-opacity="0.18"/>
+  <polygon points="30.0,18.5 41.5,30.0 30.0,41.5 18.5,30.0" fill="#4cc9f0"/>
+  <ellipse cx="26.8" cy="25.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 26.8 25.9)"/>
+  <polygon points="60.0,19.3 70.5,37.4 49.5,37.4" fill="#ffc93c"/>
+  <ellipse cx="56.8" cy="25.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 56.8 25.9)"/>
+  <polygon points="100.9,30.0 95.5,39.5 84.5,39.5 79.1,30.0 84.5,20.5 95.5,20.5" fill="#9d7bff"/>
+  <ellipse cx="86.8" cy="25.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 86.8 25.9)"/>
+  <circle cx="30.0" cy="60.0" r="10.3" fill="#ff7a59" filter="url(#glow)"/>
+  <ellipse cx="26.8" cy="55.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 26.8 55.9)"/>
+  <circle cx="60.0" cy="60.0" r="10.3" fill="#ff7a59" filter="url(#glow)"/>
+  <ellipse cx="56.8" cy="55.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 56.8 55.9)"/>
+  <circle cx="90.0" cy="60.0" r="10.3" fill="#ff7a59" filter="url(#glow)"/>
+  <ellipse cx="86.8" cy="55.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 86.8 55.9)"/>
+  <polygon points="30.0,78.5 33.4,85.9 41.5,86.8 35.5,92.4 37.1,100.3 30.0,96.3 22.9,100.3 24.5,92.4 18.5,86.8 26.6,85.9" fill="#ff6fb5"/>
+  <ellipse cx="26.8" cy="85.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 26.8 85.9)"/>
+  <rect x="50.8" y="80.8" width="18.4" height="18.4" rx="3.4" fill="#3ddc97"/>
+  <ellipse cx="56.8" cy="85.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 56.8 85.9)"/>
+  <polygon points="90.0,79.3 100.5,97.4 79.5,97.4" fill="#ffc93c"/>
+  <ellipse cx="86.8" cy="85.9" rx="2.8" ry="1.4" fill="#fff" fill-opacity="0.45" transform="rotate(-28 86.8 85.9)"/>
+</svg>

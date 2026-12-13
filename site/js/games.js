@@ -17,4 +17,18 @@ export const GAMES = [
     path: 'games/wordy/',
     icon: 'games/wordy/icon.svg',
   },
+  {
+    id: 'shapes',
+    title: 'Shapes',
+    tagline: 'Steer the falling shapes into full rows. They speed up as you clear.',
+    path: 'games/shapes/',
+    icon: 'games/shapes/icon.svg',
+  },
+  {
+    id: 'trios',
+    title: 'Trios',
+    tagline: 'Line up three of a kind as the columns fall. Chains score big.',
+    path: 'games/trios/',
+    icon: 'games/trios/icon.svg',
+  },
 ];

@@ -1,0 +1,183 @@
+/* The Collection: shared layout of a game page (games made from templates/game use it).
+ *
+ *   body                 a column: .bar, .actions, .play (takes the rest), .hint
+ *   .bar                 back link + help button, title, score boxes
+ *   .score-box           <span class="label"> + <span class="value">; .score-add for "+n" pops
+ *   .actions             a row of small buttons under the bar, right aligned
+ *   .play                the play area: fills what is left, centres its content; swipes land here
+ *   .overlay             over the board (put it inside a position: relative box): title, text, buttons
+ *   .controls            optional row of big touch buttons under the board
+ *   .hint                one muted line at the bottom
+ *
+ * Sizes: --col is the width of the column (phone width minus margins, at most 520px).
+ * Size the board from --col and from the height left (see templates/game/GAME.css).
+ */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  touch-action: none; /* gestures play the game, they do not scroll or zoom the page */
+  --side: calc(var(--safe-left) + var(--safe-right) + 32px);
+  --col: min(calc(100vw - var(--side)), 520px);
+}
+
+.bar,
+.actions,
+.controls,
+.hint {
+  width: var(--col);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'nav scores'
+    'title scores';
+  align-items: center;
+  column-gap: 8px;
+}
+.bar .nav {
+  grid-area: nav;
+  justify-self: start;
+}
+.back {
+  padding-left: 10px;
+  font-size: 15px;
+}
+.bar h1 {
+  grid-area: title;
+  margin: 4px 0 0;
+  font-size: clamp(26px, 8vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--page-fg, var(--text));
+}
+.scores {
+  grid-area: scores;
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+.score-box {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 62px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.score-box .label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.score-box .value {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.score-add {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-weight: 800;
+  color: var(--accent);
+  pointer-events: none;
+  animation: score-add 0.7s ease-out forwards;
+}
+@keyframes score-add {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -36px);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.play {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  border-radius: inherit;
+  background: rgb(18 20 28 / 0.82);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  text-align: center;
+  animation: overlay-fade 0.25s ease-out;
+}
+.overlay[hidden] {
+  display: none;
+}
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+}
+.overlay-title {
+  margin: 0;
+  font-size: clamp(28px, 9vw, 40px);
+  font-weight: 800;
+}
+.overlay-text {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+.controls .btn {
+  flex: 1;
+  min-height: 56px;
+  font-size: 24px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--page-muted, var(--muted));
+}

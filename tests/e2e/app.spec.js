@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { GAMES } from '../../site/js/games.js';
 
 // Drag on the play area like a finger: down, a few moves, up. `path` is a list of
 // [dx, dy] offsets in squares from the start; returns nothing until released.
@@ -51,7 +52,7 @@ async function loadBoard(page, rows, extra = {}) {
 test('menu shows the game as a big icon, and it opens', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#top-title')).toHaveText('Start here');
-  await expect(page.locator('.top-game')).toHaveCount(2); // every game, in catalogue order
+  await expect(page.locator('.top-game')).toHaveCount(Math.min(3, GAMES.length)); // the first games, in catalogue order
   const img = page.locator('.top-game img').first();
   expect((await img.boundingBox()).width).toBeGreaterThan(90);
   await page.locator('.top-game').first().click();

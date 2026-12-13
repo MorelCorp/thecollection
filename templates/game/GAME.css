@@ -1,0 +1,31 @@
+/* __TITLE__: page layout is in css/game.css; this file is the board and the game's own look. */
+
+body {
+  /* Height taken by everything but the board: bar, actions, hint, gaps, safe areas. */
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 190px);
+  --board: min(var(--col), calc(100vh - var(--chrome)));
+  --board: min(var(--col), calc(100dvh - var(--chrome)));
+  --game-accent: __COLOR__;
+}
+
+.board {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--board) * 0.025);
+  padding: calc(var(--board) * 0.025);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cell {
+  border-radius: 10px;
+  background: var(--surface-2);
+  transition: background-color 0.12s;
+}
+.cell.lit {
+  background: var(--game-accent);
+  box-shadow: 0 0 calc(var(--board) * 0.05) var(--game-accent);
+}

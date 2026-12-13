@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- TEMPLATE: draw the game's own icon (120×120, full-bleed square: the menu rounds it). -->
+  <rect width="120" height="120" fill="#1d2030"/>
+  <rect x="18" y="18" width="84" height="84" rx="18" fill="__COLOR__"/>
+  <text x="60" y="80" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="800"
+    font-size="56" text-anchor="middle" fill="#10121a">__INITIAL__</text>
+</svg>

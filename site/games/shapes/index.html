@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#12141c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Shapes · The Collection</title>
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="shapes.css" />
+    <script type="module" src="shapes.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="nav">
+        <a class="btn btn-small back" href="../../" aria-label="Back to The Collection">‹ Games</a>
+        <button type="button" class="btn help-btn"></button>
+      </div>
+      <h1>Shapes</h1>
+      <div class="scores">
+        <div class="score-box" id="score-box">
+          <span class="label">Score</span>
+          <span class="value" id="score">0</span>
+        </div>
+        <div class="score-box">
+          <span class="label">Best</span>
+          <span class="value" id="best">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions">
+      <button id="pause" type="button" class="btn btn-small">Pause</button>
+      <button id="new" type="button" class="btn btn-small">New game</button>
+    </div>
+
+    <main class="play" id="play">
+      <div class="stage">
+        <div class="board" id="board" aria-label="Game board">
+          <canvas id="well"></canvas>
+          <div class="overlay" id="overlay" hidden>
+            <p class="overlay-title" id="overlay-title"></p>
+            <p class="overlay-text" id="overlay-text"></p>
+            <div class="overlay-actions" id="overlay-actions"></div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="panel">
+            <span class="label">Next</span>
+            <canvas id="next"></canvas>
+          </div>
+          <div class="panel">
+            <span class="label">Level</span>
+            <span class="value" id="level">1</span>
+          </div>
+          <div class="panel">
+            <span class="label">Rows</span>
+            <span class="value" id="lines">0</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div class="controls">
+      <button id="c-left" type="button" class="btn" aria-label="Move left">◀</button>
+      <button id="c-turn" type="button" class="btn" aria-label="Turn">⟳</button>
+      <button id="c-right" type="button" class="btn" aria-label="Move right">▶</button>
+      <button id="c-down" type="button" class="btn" aria-label="Move down">▼</button>
+      <button id="c-drop" type="button" class="btn" aria-label="Drop">⤓</button>
+    </div>
+
+    <p class="hint">Drag to steer · tap to turn · flick down to drop</p>
+  </body>
+</html>

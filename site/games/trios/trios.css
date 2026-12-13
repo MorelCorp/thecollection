@@ -1,0 +1,75 @@
+/* Trios: page layout is in css/game.css; this file is the well, the side panel and the look. */
+
+body {
+  /* Height taken by everything but the well: bar, actions, controls, hint, gaps, safe areas. */
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 262px);
+  --cell: min(calc((var(--col) - 10px) / 8.6), calc((100vh - var(--chrome)) / 13));
+  --cell: min(calc((var(--col) - 10px) / 8.6), calc((100dvh - var(--chrome)) / 13));
+  --game-accent: #ff7a59;
+}
+
+.stage {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.board {
+  position: relative;
+  width: calc(var(--cell) * 6);
+  height: calc(var(--cell) * 13);
+  border-radius: 14px;
+  background: radial-gradient(120% 70% at 50% 100%, #24183a 0%, #0f0d18 70%);
+  box-shadow: inset 0 0 0 1px var(--line), 0 0 40px rgb(255 122 89 / 0.08);
+}
+.board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.board .overlay {
+  padding: 12px;
+}
+.board .overlay-title {
+  font-size: clamp(24px, 8vw, 34px);
+}
+
+.side {
+  width: calc(var(--cell) * 2.6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.panel .label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.panel .value {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#next {
+  width: var(--cell);
+  height: calc(var(--cell) * 3);
+  margin: 4px 0;
+}
+
+.controls .btn {
+  font-size: 22px;
+}
+.controls #c-drop {
+  background: var(--game-accent);
+  color: #1e0f0a;
+}
