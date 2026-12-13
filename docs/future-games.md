@@ -85,7 +85,7 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   (3) per-game CSS (Formes, Trios, Décuple, Calendula), then Doubles and Wordy (own layouts;
   Wordy's keyboard); (4) menu: more icon columns on wide screens. Two coder briefs: 1–2, then 3–4.
 
-### Splash screen — `ready`
+### Splash screen — `done` (v0.10.0)
 - **What:** shown when the app opens. Big text filling the whole screen, one syllable per line:
 
   ```

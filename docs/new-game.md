@@ -144,5 +144,7 @@ Add a game-specific e2e test (`tests/e2e/<id>.spec.js`) when the controls are th
 part. Seed a known state through `localStorage` (`tc:game:<id>` = `{ v, data }`) from
 another page of the site (the menu, `./`), then open the game. Do not seed on the game page
 and reload: a real-time game saves its own state when the page hides, overwriting the seed.
+Import `test` and `expect` from `./fixture.js`, not `@playwright/test`: it skips the launch
+splash, which would otherwise eat the first click on the menu.
 
 Release = push to `main`, after bumping `VERSION` in `site/sw.js` (AGENTS.md, "Releasing").
