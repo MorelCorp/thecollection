@@ -14,9 +14,11 @@ public repo `MorelCorp/thecollection`): every push to `main` runs the unit tests
 ```
 site/
   index.html, css/menu.css, js/menu.js   menu: 3 most played as big icons, then all games
+  css/splash.css, js/splash.js   launch splash on the menu (once per app launch, tap skips)
   js/games.js        the catalogue (id, title, tagline, path, icon) — add every game here
   js/store.js        all persistence (localStorage, versioned records, migrations, backup)
   js/shell.js        shared by every page: service worker + update bar, play/time tracking
+  js/help.js         the help sheet behind each game's .help-btn
   css/base.css       shared look (colours, buttons, safe areas)
   css/game.css, js/input.js, js/loop.js   game kit (see docs/new-game.md)
   sw.js              service worker: VERSION + ASSETS precache list
@@ -25,7 +27,8 @@ site/
 templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
 docs/new-game.md     how to make a game: read this, not the other games
 docs/future-games.md backlog: games to add later, then app to-dos
-tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
+tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/; specs import
+                     test/expect from e2e/fixture.js, which skips the splash)
 scripts/             serve.mjs (dev server), new-game.mjs (scaffold), make-icons.py,
                      make-wordy-words.py, make-wordy-words-fr.py (ran once each, see below)
 ```
