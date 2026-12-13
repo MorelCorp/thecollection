@@ -53,4 +53,11 @@ export const GAMES = [
     path: 'games/pagoda/',
     icon: 'games/pagoda/icon.svg',
   },
+  {
+    id: 'quebec',
+    title: 'Vieux-Québec',
+    tagline: 'Posez les tuiles, bâtissez la vieille ville et placez vos habitants.',
+    path: 'games/quebec/',
+    icon: 'games/quebec/icon.svg',
+  },
 ];

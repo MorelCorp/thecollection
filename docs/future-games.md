@@ -69,19 +69,6 @@ A `ready` idea is the brief: the supervising session hands it to the `game-coder
 - **Open questions:** our own name, sheet layouts and zone rules (same genre, not a copy of the
   published sheets).
 
-### Tile-laying landscape — `TBD` · idea
-- **Pitch:** draw a land tile, place it so its edges match, and claim roads, towns and fields.
-- **Inspired by:** Carcassonne.
-- **Genre / feel:** calm tile-laying, solo for points or against a virtual opponent.
-- **Core rules:** draw one tile per turn, place it touching the map with matching edges, place
-  a pawn on a feature to claim it; completed features score; game ends when the stack is empty.
-- **Modes:** solo (score attack, maybe a daily stack) and versus one computer opponent.
-- **Controls (iPhone):** drag/pan a map, tap to place, tap to rotate, tap to confirm.
-- **Save:** tile stack, placed tiles, pawns, scores, whose turn.
-- **Daily?** solo daily stack, maybe.
-- **Open questions:** our own name and tile art; opponent strength (greedy vs smarter); map
-  pan/zoom on a small screen.
-
 ## App to-dos
 
 Work on the app itself (menu, shell, kit), not a single game. Same statuses as above.
@@ -148,3 +135,4 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Décuple — `tenfold` (v0.5.0)
 - Calendula — `calendula` (v0.6.0)
 - Pagode — `pagoda` (v0.8.0): mahjong solitaire, daily + free play, two tile sets (Collection, Classiques)
+- Vieux-Québec — `quebec` (v0.9.0): tile-laying (Carcassonne base rules, our own look), solo or vs the computer, farms included

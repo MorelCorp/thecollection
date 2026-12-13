@@ -10,7 +10,9 @@ word a day in six tries, the same for everyone, in French or English; any past d
 Jan 1, 2026 can be played). Formes (falling shapes, fill rows). Trios (falling gem stacks,
 line up three). Décuple (place pieces on a 10×10 grid, clear lines). Calendula (cover a
 calendar with ten pentominoes, leaving today's date). Pagode (mahjong-style solitaire: clear
-a stacked layout by pairs; a daily deal and free play, with our own tiles or classic ones).
+a stacked layout by pairs; a daily deal and free play, with our own tiles or classic ones). Vieux-Québec (tile-laying: build old
+Québec City tile by tile, claim streets, walled quarters, churches and farms; solo or
+against the computer).
 
 ## Play on an iPhone
 

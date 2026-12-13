@@ -39,7 +39,8 @@ no-break space before `:` (`'Score\u00a0: 12'`), no space before `!` or `?`, `�
 French words are longer than English ones: check every new label on an iPhone SE (375 px)
 for wrapping and overflow (buttons, score boxes, overlays, the update bar). App name: "La
 Collection" (the repo and URL stay `thecollection`). Game titles: Doubles, Wordy, Formes,
-Trios, Décuple, Calendula, Pagode. A game's `id` never changes with its title (it keys the saves).
+Trios, Décuple, Calendula, Pagode,
+Vieux-Québec. A game's `id` never changes with its title (it keys the saves).
 
 **Wordy's words are frozen.** Wordy plays in French (default) or English (FR/EN button), each
 with its own word list, progress and stats. `site/games/wordy/words-fr.js` (1500 answers, from
@@ -53,6 +54,10 @@ days of each.
 kind numbers in `faces.js` (0–35, same meaning in both tile sets, "Collection" and
 "Classiques") are part of the saves and of the daily deal (seeded by the date). Never edit,
 reorder or remove a released layout or renumber kinds: add a new layout instead.
+
+**Vieux-Québec's tile letters are frozen.** The tile types `A`–`X` in
+`site/games/quebec/logic.js` (and the order of each type's `features`) are in the saves (stack,
+placed tiles, habitants). Never rename, reorder or remove them: add a new letter instead.
 
 ## Saves: rules that keep player data safe
 
