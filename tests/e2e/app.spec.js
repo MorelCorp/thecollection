@@ -163,6 +163,27 @@ test('a drag counts from 1.5 squares', async ({ page }) => {
   await expect(page.locator('.tile')).toHaveCount(2); // a new tile spawned
 });
 
+test('a short drag still moving at release carries on (momentum)', async ({ page }) => {
+  await page.goto('games/doubles/');
+  await loadBoard(page, [[8, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  const d = await startDrag(page);
+  await d.to(0.8, 0);
+  await d.release(); // right away: the finger was still moving
+  await expect.poll(() => colOf(page, 8)).toBe(3);
+  await expect(page.locator('.tile')).toHaveCount(2);
+});
+
+test('a short drag that stops before release slides back', async ({ page }) => {
+  await page.goto('games/doubles/');
+  await loadBoard(page, [[8, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  const d = await startDrag(page);
+  await d.to(0.8, 0);
+  await page.waitForTimeout(200); // finger held still
+  await d.release();
+  await expect.poll(() => colOf(page, 8)).toBe(0);
+  expect((await saved(page)).game.moves).toBe(1);
+});
+
 test('dragging back past the start reverses the direction', async ({ page }) => {
   await page.goto('games/doubles/');
   await loadBoard(page, [[0, 8, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);

@@ -382,11 +382,15 @@ addEventListener('keydown', (e) => {
 // Drags anywhere on the play area (not just on the board: easier one-handed).
 // The tiles follow the finger: each one moves with it, 1:1, until it reaches the
 // cell the move would take it to. Stop and they stop; drag back and they come
-// back. On release the move counts only if the finger is at least COMMIT squares
-// from where it started; otherwise the tiles slide back.
+// back. On release the move carries on with its momentum when the finger is at least
+// COMMIT squares from where it started, or still moving forward (a flick). The tiles
+// slide back only when the drag was short and the finger stopped before letting go.
 const COMMIT = 1.5; // squares
 const AXIS_LOCK = 10; // px before the drag picks horizontal or vertical
-let drag = null; // { id, x, y, axis }
+const FLICK = 0.25; // px/ms along the move, at release, that counts as still moving
+const FLICK_MIN = 6; // px: a flick this short (no axis chosen yet) still moves
+const VEL_WINDOW = 90; // ms of recent pointer positions used for the release speed
+let drag = null; // { id, x, y, axis, trail: [{ t, x, y }] }
 const playEl = $('play');
 
 /** Squares dragged along the locked axis, and the direction they mean. */
@@ -402,7 +406,7 @@ playEl.addEventListener('pointerdown', (e) => {
   settle(); // a move still sliding lands now
   if (G.isPaused(state)) return;
   metricsCache = metrics();
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null };
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, trail: [{ t: e.timeStamp, x: e.clientX, y: e.clientY }] };
   try {
     playEl.setPointerCapture(e.pointerId); // keep following outside the play area
   } catch {
@@ -412,6 +416,8 @@ playEl.addEventListener('pointerdown', (e) => {
 
 playEl.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
+  drag.trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+  while (drag.trail.length > 2 && drag.trail[0].t < e.timeStamp - VEL_WINDOW) drag.trail.shift();
   const dx = e.clientX - drag.x;
   const dy = e.clientY - drag.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK) {
@@ -429,12 +435,36 @@ playEl.addEventListener('pointermove', (e) => {
   frame(squares);
 });
 
+/** Pointer speed (px/ms, x and y) over the last VEL_WINDOW ms; 0 if it had stopped. */
+function releaseSpeed(e) {
+  const t = e.timeStamp;
+  const old = drag.trail.find((p) => p.t >= t - VEL_WINDOW);
+  const dt = old ? t - old.t : 0;
+  if (dt < 8) return { vx: 0, vy: 0 };
+  return { vx: (e.clientX - old.x) / dt, vy: (e.clientY - old.y) / dt };
+}
+
 function endDrag(e, commit) {
   if (!drag || e.pointerId !== drag.id) return;
+  const { vx, vy } = releaseSpeed(e);
+  if (commit && !drag.axis) {
+    // A quick flick that ended before the axis lock: move if it was fast enough.
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag = null;
+    const horiz = Math.abs(dx) > Math.abs(dy);
+    const d = horiz ? dx : dy;
+    const v = horiz ? vx : vy;
+    if (Math.abs(d) >= FLICK_MIN && Math.sign(v) === Math.sign(d) && Math.abs(v) >= FLICK)
+      move(horiz ? (d > 0 ? 'right' : 'left') : d > 0 ? 'down' : 'up');
+    return;
+  }
   const amount = drag.axis ? dragAmount(e) : null;
+  const sign = amount && (amount.dir === 'right' || amount.dir === 'down') ? 1 : -1;
+  const forward = amount ? sign * (drag.axis === 'x' ? vx : vy) : 0;
   drag = null;
   if (!motion) return;
-  if (commit && motion.res.moved && amount.squares >= COMMIT) {
+  if (commit && motion.res.moved && (amount.squares >= COMMIT || forward >= FLICK)) {
     animateTo(motion.kmax, easeOut, finishMove); // carry on to the end
   } else {
     animateTo(0, easeOut, dropMotion); // slide back
