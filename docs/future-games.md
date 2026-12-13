@@ -53,22 +53,6 @@ A `ready` idea is the brief: the supervising session hands it to the `game-coder
 - **Daily?** optional daily deal.
 - **Open questions:** French name; card art (drawn in CSS/SVG, original).
 
-### Roll-and-write dice games — `TBD` · idea
-- **Pitch:** roll coloured dice, pick one each turn, and mark it on a sheet of coloured
-  zones; marks chain into bonuses (extra marks, rerolls, extra dice).
-- **Inspired by:** Ganz Schön Clever (Encore!), and its sequels Très futé (Doppelt so clever)
-  and Vraiment très futé (Clever hoch drei).
-- **Decided:** **one game with several sheets** (one per variant), chosen at the start of a
-  game; best scores kept per sheet.
-- **Genre / feel:** solo score attack, a few minutes per game, beat your best.
-- **Core rules:** 6 dice of different colours; take a die, dice lower than it go to the
-  "leftovers" tray; each colour zone has its own marking rule; chained bonuses; score at the end.
-- **Controls (iPhone):** tap a die, tap a cell; a Roll button.
-- **Save:** dice, sheet, round, bonuses left; best scores per variant.
-- **Daily?** maybe a daily seeded roll sequence so everyone gets the same dice.
-- **Open questions:** our own name, sheet layouts and zone rules (same genre, not a copy of the
-  published sheets).
-
 ## App to-dos
 
 Work on the app itself (menu, shell, kit), not a single game. Same statuses as above.
@@ -136,3 +120,4 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Calendula — `calendula` (v0.6.0)
 - Pagode — `pagoda` (v0.8.0): mahjong solitaire, daily + free play, two tile sets (Collection, Classiques)
 - Vieux-Québec — `quebec` (v0.9.0): tile-laying (Carcassonne base rules, our own look), solo or vs the computer, farms included
+- Dés brillants — `dice` (v0.11.0): dice-and-sheet solo game (That's Pretty Clever rules incl. the solo variant, our own gem sheet "Joyaux")

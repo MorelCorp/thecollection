@@ -1,0 +1,494 @@
+/* Dés brillants: page layout is in css/game.css; this file is the board and the game's own look.
+ * Everything inside the board is sized in design pixels: calc(N * var(--u)), where --u scales
+ * the whole board (portrait design 343 × 514, landscape design 545 × 372). */
+
+body {
+  --game-accent: #c2185b;
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 168 * var(--ui));
+  --u: min(calc(var(--avail) / 343), calc((100vh - var(--chrome)) / 514));
+  --u: min(calc(var(--avail) / 343), calc((100dvh - var(--chrome)) / 514));
+  --boardw: calc(343 * var(--u));
+  --c-rubis: #e0245e;
+  --c-saphir: #3b82ff;
+  --c-emeraude: #22b573;
+  --c-ambre: #f2a51a;
+  --c-amethyste: #a55be8;
+  --c-diamant: #e9f2ff;
+  background: radial-gradient(120% 80% at 50% 0%, #2a1630 0%, var(--bg) 60%);
+}
+
+/* ---- Top bar tweaks: three score boxes must fit on a phone ---- */
+.scores .score-box {
+  min-width: calc(50 * var(--ui));
+  padding: calc(5 * var(--ui)) calc(6 * var(--ui));
+}
+.scores .score-box .label {
+  letter-spacing: 0.04em;
+  font-size: calc(10 * var(--ui));
+}
+.scores .score-box .value {
+  font-size: calc(18 * var(--ui));
+}
+.bar h1 {
+  white-space: nowrap;
+  font-size: clamp(calc(20 * var(--ui)), 6vw, calc(36 * var(--ui)));
+}
+.actions {
+  align-items: center;
+}
+.prompt {
+  flex: 1;
+  margin: 0;
+  min-height: calc(32 * var(--ui));
+  display: flex;
+  align-items: center;
+  font-size: calc(13 * var(--ui));
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+/* ---- The board ---- */
+.board {
+  position: relative;
+  width: calc(343 * var(--u));
+  height: calc(514 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  font-size: calc(12 * var(--u));
+}
+
+.dicearea {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  height: calc(134 * var(--u));
+  flex: none;
+}
+.dice {
+  display: flex;
+  justify-content: space-between;
+  height: calc(50 * var(--u));
+}
+
+/* A die: a gem square with facets and pips. */
+.die {
+  --g: var(--c-rubis);
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+  padding: calc(8 * var(--u));
+  border: 0;
+  border-radius: 22%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--g), white 50%), var(--g) 42%, color-mix(in srgb, var(--g), black 38%));
+  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(255 255 255 / 0.28), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 0.5);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s, opacity 0.2s, filter 0.2s;
+}
+.die::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.5) 0 16%, transparent 16%),
+    linear-gradient(315deg, rgb(0 0 0 / 0.28) 0 18%, transparent 18%),
+    linear-gradient(225deg, rgb(255 255 255 / 0.14) 0 28%, transparent 28%);
+}
+.die.d0 { --g: var(--c-rubis); }
+.die.d1 { --g: var(--c-saphir); }
+.die.d2 { --g: var(--c-emeraude); }
+.die.d3 { --g: var(--c-ambre); }
+.die.d4 { --g: var(--c-amethyste); }
+.die.d5 { --g: var(--c-diamant); color: #243049; }
+.pip {
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 calc(1 * var(--u)) 0 rgb(0 0 0 / 0.35);
+  opacity: 0;
+}
+.pip.on {
+  opacity: 1;
+}
+.die:disabled {
+  cursor: default;
+}
+.die.can {
+  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(255 255 255 / 0.28), 0 0 calc(9 * var(--u)) rgb(255 255 255 / 0.55);
+}
+.die.sel {
+  transform: translateY(calc(-5 * var(--u))) scale(1.06);
+  box-shadow: 0 0 0 calc(3 * var(--u)) #fff, 0 0 calc(14 * var(--u)) #fff;
+}
+.die.dead:not(.ghost) {
+  filter: saturate(0.5) brightness(0.75);
+}
+.die.ghost {
+  opacity: 0.16;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.die.intray {
+  outline: calc(2 * var(--u)) dashed #ffd36b;
+  outline-offset: calc(2 * var(--u));
+}
+.die.roll {
+  animation: roll 0.35s ease-out;
+}
+.die.shake {
+  animation: shake 0.3s;
+}
+@keyframes roll {
+  from { transform: rotate(-200deg) scale(0.7); opacity: 0.4; }
+}
+@keyframes shake {
+  25% { transform: translateX(calc(-4 * var(--u))); }
+  75% { transform: translateX(calc(4 * var(--u))); }
+}
+
+/* Choice slots and the tray */
+.strips {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(28 * var(--u));
+}
+.strip {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+}
+.slabel {
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.minis {
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+.mini {
+  display: grid;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: 24%;
+  padding: calc(4 * var(--u));
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) rgb(255 255 255 / 0.28);
+  pointer-events: none;
+}
+.mini::before {
+  display: none;
+}
+.mini.empty {
+  padding: 0;
+  background: rgb(255 255 255 / 0.05);
+  border: calc(1.5 * var(--u)) dashed rgb(255 255 255 / 0.18);
+  box-shadow: none;
+}
+.mini.wasted {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* Buttons under the dice */
+.btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(8 * var(--u));
+  height: calc(44 * var(--u));
+}
+.gbtn {
+  min-height: 0;
+  height: 100%;
+  padding: 0 calc(4 * var(--u));
+  font-size: calc(14 * var(--u));
+  white-space: nowrap;
+}
+.gbtn b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.3em;
+  border-radius: 1em;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 0.9em;
+}
+.gbtn.hot {
+  background: var(--game-accent);
+}
+
+/* ---- The sheet ---- */
+.card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(5 * var(--u));
+  height: calc(372 * var(--u));
+}
+.zone {
+  --z: var(--c-rubis);
+  padding: calc(4 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--z), #12141c 80%), color-mix(in srgb, var(--z), #12141c 90%));
+  border: calc(1 * var(--u)) solid color-mix(in srgb, var(--z), #12141c 55%);
+}
+.z-rubis { --z: var(--c-rubis); }
+.z-saphir { --z: var(--c-saphir); }
+.z-emeraude { --z: var(--c-emeraude); }
+.z-ambre { --z: var(--c-ambre); }
+.z-amethyste { --z: var(--c-amethyste); }
+.zhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  height: calc(14 * var(--u));
+  line-height: calc(14 * var(--u));
+  font-size: calc(11 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--z), white 35%);
+}
+.zscore {
+  font-size: calc(12 * var(--u));
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.band {
+  display: flex;
+  gap: calc(6 * var(--u));
+  flex: none;
+}
+.band .zone {
+  flex: 1;
+  min-width: 0;
+}
+.rgrid,
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(27 * var(--u))) 1fr;
+  gap: calc(3 * var(--u));
+  align-items: center;
+  justify-items: center;
+}
+.rgrid { grid-auto-rows: calc(27 * var(--u)); }
+.sgrid { grid-auto-rows: calc(27 * var(--u)); }
+.rgrid .pts {
+  font-size: calc(11 * var(--u));
+  font-weight: 800;
+  color: #fff;
+  opacity: 0.9;
+}
+.rgrid .pts.got { color: var(--c-ambre); }
+.rgrid { grid-template-rows: repeat(4, calc(27 * var(--u))) calc(16 * var(--u)); }
+.sgrid { grid-template-rows: repeat(3, calc(27 * var(--u))) calc(16 * var(--u)); }
+.gap {
+  display: block;
+  width: calc(27 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+/* A box of the sheet */
+.box {
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+  padding: 0;
+  border: calc(1 * var(--u)) solid color-mix(in srgb, var(--z), white 12%);
+  border-radius: calc(7 * var(--u));
+  background: rgb(10 12 20 / 0.55);
+  color: color-mix(in srgb, var(--z), white 55%);
+  font-size: calc(12.5 * var(--u));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: default;
+  touch-action: manipulation;
+  transition: transform 0.12s, opacity 0.2s;
+}
+.box:disabled {
+  opacity: 1;
+}
+.box.on {
+  border-color: color-mix(in srgb, var(--z), white 55%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--z), white 45%), var(--z) 45%, color-mix(in srgb, var(--z), black 40%));
+  color: #fff;
+  text-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.5);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) rgb(255 255 255 / 0.3);
+}
+.box.star:not(.on) {
+  color: var(--z);
+}
+.box.mult {
+  border-width: calc(2 * var(--u));
+  border-color: var(--z);
+}
+.box.legal {
+  cursor: pointer;
+  background: color-mix(in srgb, var(--z), black 45%);
+  border-color: #fff;
+  color: #fff;
+  box-shadow: 0 0 calc(8 * var(--u)) var(--z), 0 0 0 calc(1.5 * var(--u)) #fff;
+  animation: pulse 1s ease-in-out infinite;
+}
+.picking .box:not(.legal):not(.on) {
+  opacity: 0.45;
+}
+@keyframes pulse {
+  50% { filter: brightness(1.5); }
+}
+
+/* Bonus chips */
+.chip {
+  --k: rgb(255 255 255 / 0.18);
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(17 * var(--u));
+  height: calc(14 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--k);
+  font-size: calc(10 * var(--u));
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+.chip.k-reroll { background: #4b5a82; font-size: calc(12 * var(--u)); }
+.chip.k-plus { background: #5b4bb0; }
+.chip.k-bijou { background: #f6d365; color: #6b3d00; font-size: calc(11 * var(--u)); }
+.chip.k-x { background: var(--z); }
+.chip.k-val { background: var(--z); color: #1a1020; }
+.chip.got {
+  opacity: 0.25;
+  text-decoration: none;
+}
+.seq {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: calc(2 * var(--u));
+  justify-items: center;
+}
+.scol {
+  display: grid;
+  grid-template-rows: calc(27 * var(--u)) calc(14 * var(--u));
+  gap: calc(2 * var(--u));
+  justify-items: center;
+}
+.scol .box {
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+  font-size: calc(11.5 * var(--u));
+}
+.scol .gap {
+  width: 1px;
+}
+
+/* ---- End overlay ---- */
+.overlay {
+  padding: calc(14 * var(--u));
+  gap: calc(4 * var(--u));
+  background: rgb(14 12 22 / 0.92);
+}
+.overlay-title {
+  font-size: calc(28 * var(--u));
+}
+.overlay-text {
+  color: var(--text);
+  font-size: calc(15 * var(--u));
+  width: min(100%, calc(260 * var(--u)));
+}
+.sum {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sum th,
+.sum td {
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+.sum th {
+  text-align: left;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--z, #fff), white 30%);
+}
+.sum td {
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sum .bij th { color: #f6d365; }
+.sum .tot th,
+.sum .tot td {
+  font-size: calc(22 * var(--u));
+  border-bottom: 0;
+  color: #fff;
+}
+.rec {
+  margin: calc(6 * var(--u)) 0 calc(4 * var(--u));
+  font-weight: 800;
+  color: #f6d365;
+}
+
+/* ---- Big screens (landscape tablet, monitor): dice panel left of the sheet ---- */
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px) {
+  body {
+    --u: min(calc(var(--avail) / 545), calc((100vh - var(--chrome)) / 372));
+    --u: min(calc(var(--avail) / 545), calc((100dvh - var(--chrome)) / 372));
+    --boardw: calc(545 * var(--u));
+  }
+  .board {
+    width: calc(545 * var(--u));
+    height: calc(372 * var(--u));
+    flex-direction: row;
+    gap: calc(12 * var(--u));
+  }
+  .dicearea {
+    width: calc(190 * var(--u));
+    height: 100%;
+    justify-content: center;
+    gap: calc(10 * var(--u));
+  }
+  .dice {
+    display: grid;
+    grid-template-columns: repeat(3, calc(50 * var(--u)));
+    justify-content: space-between;
+    gap: calc(12 * var(--u));
+    height: auto;
+  }
+  .strips {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: calc(6 * var(--u));
+  }
+  .strip {
+    justify-content: space-between;
+  }
+  .btns {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    grid-auto-rows: calc(44 * var(--u));
+  }
+  .btns #b-main {
+    grid-column: 1 / -1;
+  }
+  .card {
+    width: calc(343 * var(--u));
+  }
+}
+
+.overlay .btn {
+  font-size: calc(16 * var(--u));
+  min-height: calc(44 * var(--u));
+}

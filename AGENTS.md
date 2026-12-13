@@ -40,7 +40,7 @@ French words are longer than English ones: check every new label on an iPhone SE
 for wrapping and overflow (buttons, score boxes, overlays, the update bar). App name: "La
 Collection" (the repo and URL stay `thecollection`). Game titles: Doubles, Wordy, Formes,
 Trios, Décuple, Calendula, Pagode,
-Vieux-Québec. A game's `id` never changes with its title (it keys the saves).
+Vieux-Québec, Dés brillants. A game's `id` never changes with its title (it keys the saves).
 
 **Wordy's words are frozen.** Wordy plays in French (default) or English (FR/EN button), each
 with its own word list, progress and stats. `site/games/wordy/words-fr.js` (1500 answers, from

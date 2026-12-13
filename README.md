@@ -12,7 +12,8 @@ line up three). Décuple (place pieces on a 10×10 grid, clear lines). Calendula
 calendar with ten pentominoes, leaving today's date). Pagode (mahjong-style solitaire: clear
 a stacked layout by pairs; a daily deal and free play, with our own tiles or classic ones). Vieux-Québec (tile-laying: build old
 Québec City tile by tile, claim streets, walled quarters, churches and farms; solo or
-against the computer).
+against the computer). Dés brillants (roll six gem dice, mark them on a sheet of five zones
+and chain bonuses; solo, beat your best).
 
 ## Play on an iPhone
 

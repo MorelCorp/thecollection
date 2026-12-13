@@ -60,4 +60,11 @@ export const GAMES = [
     path: 'games/quebec/',
     icon: 'games/quebec/icon.svg',
   },
+  {
+    id: 'dice',
+    title: 'Dés brillants',
+    tagline: 'Six dés, cinq joyaux, un score à battre.',
+    path: 'games/dice/',
+    icon: 'games/dice/icon.svg',
+  },
 ];
