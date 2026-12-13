@@ -26,7 +26,7 @@ body {
   padding-bottom: calc(var(--safe-bottom) + 8px);
   /* 1px on a phone, up to 1.5px on a tablet or monitor (same as css/game.css) */
   --ui: clamp(1px, calc(1px + (min(100vw, 100dvh) - 430px) * 0.0007), 1.5px);
-  --col: min(100%, calc(500px + (var(--ui) - 1px) * 1000));
+  --col: min(100%, calc(500 * var(--ui)));
 }
 
 body > * {
@@ -289,7 +289,7 @@ body > * {
 .key {
   flex: 1 1 0;
   max-width: calc(44 * var(--ui));
-  height: clamp(calc(44 * var(--ui)), 7.2dvh, calc(58 * var(--ui)));
+  height: clamp(calc(44 * var(--ui)), 7.2dvh, calc(58px + (var(--ui) - 1px) * 20));
   padding: 0;
   border: 0;
   border-radius: calc(8 * var(--ui));
@@ -533,24 +533,3 @@ span.cal-day {
 .sheet h2 { font-size: calc(20 * var(--ui)); }
 .sheet h3 { font-size: calc(13 * var(--ui)); }
 .help-body { font-size: calc(16 * var(--ui)); }
-
-/* Wide landscape (tablet, monitor): the grid on the left takes the full height,
-   the keyboard (or the result) on the right. */
-@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px) {
-  body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(440 * var(--ui));
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'bar bar' 'date date' 'play kb';
-    column-gap: calc(24 * var(--ui));
-    justify-items: stretch;
-    align-items: stretch;
-  }
-  body > * { width: auto; }
-  .bar { grid-area: bar; }
-  .datebar { grid-area: date; justify-self: center; width: min(100%, calc(560 * var(--ui))); }
-  .play { grid-area: play; }
-  .keyboard, .result { grid-area: kb; align-self: center; }
-  .key { height: calc(64 * var(--ui)); }
-  .key.wide { max-width: calc(80 * var(--ui)); }
-}

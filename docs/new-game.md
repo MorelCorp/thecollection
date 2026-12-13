@@ -113,9 +113,11 @@ body { --chrome: calc(var(--safe-top) + var(--safe-bottom) + 250 * var(--ui));
 .board { width: calc(var(--cell) * 10); height: calc(var(--cell) * 20); }
 ```
 
-If the board plus its tray or controls cannot fill a landscape tablet or monitor, rearrange
-them in a `@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px)`
-block (Décuple puts its tray beside the board; Calendula a left panel). Mark the main play
+Prefer the phone layout scaled up, as a centred column: do not stretch a game across the
+whole width when it does not need it. If the board plus its tray or controls really gains from
+the room on a landscape tablet or monitor, rearrange them in a `@media (min-aspect-ratio: 5/4) and (min-width: 700px) and (min-height: 600px)`
+block (Décuple puts its tray beside the board; Calendula a left panel, where every piece is
+in view and a drag towards the board takes one). Mark the main play
 element with `data-board`. No CSS `zoom`, no length divided by a length (Safari).
 
 Base colours (`css/base.css`): `--bg #12141c`, `--surface #1d2030`, `--surface-2 #272b3e`,

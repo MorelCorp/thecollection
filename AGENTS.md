@@ -138,9 +138,11 @@ swipe areas, no page scroll during play. Check both iPhone SE and Pro Max sizes.
 
 Every game must also work well on a large tablet (iPad Pro, Android tablet; portrait and
 landscape) and on a computer monitor (1920×1080, mouse and keyboard). "Work well" means the
-board grows to use the screen instead of staying a phone-sized column in the middle, text and
-buttons scale up with it, nothing scrolls, and on a computer every action works with the mouse
-(and keys where the game has them).
+board grows with the screen (text and buttons scale up with it), nothing scrolls, and on a
+computer every action works with the mouse (and keys where the game has them). It does not
+mean filling the whole width: when the phone layout, scaled up, reads well (Wordy, Doubles),
+keep it as a centred column. Rearrange into a wide layout (side panel) only when the game
+gains from it (a map, a big score sheet), and then keep its gestures working in that layout.
 
 ## Commands
 
