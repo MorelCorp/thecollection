@@ -99,6 +99,9 @@ h1 {
   line-height: 1.35;
   z-index: 6;
 }
+.info {
+  cursor: pointer;
+}
 .info[hidden] {
   display: none;
 }

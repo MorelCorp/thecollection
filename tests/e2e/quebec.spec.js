@@ -43,8 +43,10 @@ test('tapping a placed tile shows how its features score; × closes it', async (
   await expect(page.locator('#l-info .hl')).toHaveCount(1);
   await page.locator('#info-close').click();
   await expect(page.locator('#info')).toBeHidden();
-  // A placed tile still works as before: tapping a spot hides the card and drafts there.
+  // A tap anywhere on the card closes it too; then the spots work as before.
   await page.locator('#map .tile').first().click();
+  await page.locator('#info-body').click();
+  await expect(page.locator('#info')).toBeHidden();
   await page.locator('.spot').first().click();
   await expect(page.locator('#info')).toBeHidden();
   await expect(page.locator('.draft')).toHaveCount(1);

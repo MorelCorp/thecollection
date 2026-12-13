@@ -564,7 +564,7 @@ function hideInfo() {
   $('info').hidden = true;
   $('l-info').innerHTML = '';
 }
-$('info-close').addEventListener('click', hideInfo);
+$('info').addEventListener('click', hideInfo); // a tap anywhere on the card closes it
 
 function rotate() {
   if (!draft || busy || !human()) return;
