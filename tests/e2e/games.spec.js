@@ -1,6 +1,6 @@
 // Every game in the catalogue: the page loads with no error, shows its title and help,
 // fits an iPhone screen without scrolling, and counts the play. New games get this for free.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 import { GAMES } from '../../site/js/games.js';
 
 for (const g of GAMES) {

@@ -20,20 +20,20 @@ export default defineConfig({
   projects: [
     { name: 'iphone-webkit', use: { ...devices['iPhone 15'] } },
     { name: 'iphone-chromium', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
-    // Big screens: only the generic game smoke test and the menu check (layout scales, fills the screen).
+    // Big screens: only the generic game smoke test, the menu and splash checks (layout scales, fills the screen).
     {
       name: 'ipad-portrait',
-      testMatch: /(games|menu-screens)\.spec\.js/,
+      testMatch: /(games|menu-screens|splash)\.spec\.js/,
       use: { ...devices['iPad Pro 11'], viewport: { width: 1024, height: 1366 } },
     },
     {
       name: 'ipad-landscape',
-      testMatch: /(games|menu-screens)\.spec\.js/,
+      testMatch: /(games|menu-screens|splash)\.spec\.js/,
       use: { ...devices['iPad Pro 11'], viewport: { width: 1366, height: 1024 } },
     },
     {
       name: 'desktop',
-      testMatch: /(games|menu-screens)\.spec\.js/,
+      testMatch: /(games|menu-screens|splash)\.spec\.js/,
       use: { browserName: 'chromium', viewport: { width: 1920, height: 1080 }, hasTouch: false },
     },
   ],

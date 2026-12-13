@@ -1,5 +1,5 @@
 // Pagode: tap two free equal tiles and they go; a blocked tile does not select; the layout sheet.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 import * as L from '../../site/games/pagoda/logic.js';
 
 /** A free game of the "pagode" layout where two free tiles match (the first free pair). */

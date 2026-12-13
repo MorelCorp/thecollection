@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 import { GAMES } from '../../site/js/games.js';
 
 // Drag on the play area like a finger: down, a few moves, up. `path` is a list of

@@ -14,9 +14,32 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/menu.css" />
+    <link rel="stylesheet" href="css/splash.css" />
+    <script>
+      // Splash only at launch: once per session. Runs before first paint, so no menu flash.
+      (function () {
+        var show = true;
+        try {
+          if (sessionStorage.getItem('tc:splash-seen')) show = false;
+          else sessionStorage.setItem('tc:splash-seen', '1');
+        } catch (e) {}
+        if (show) document.documentElement.classList.add('splash-on');
+      })();
+    </script>
+    <script type="module" src="js/splash.js"></script>
     <script type="module" src="js/menu.js"></script>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="grid"></div>
+      <div class="veil"></div>
+      <div class="title">
+        <div class="words">
+          <span>La</span><span>Col</span><span>Lec</span><span>Tio</span><span>N<b class="dot">.</b></span>
+          <span class="sub"></span>
+        </div>
+      </div>
+    </div>
     <header class="menu-header">
       <h1>La Collection</h1>
     </header>

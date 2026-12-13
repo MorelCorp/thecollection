@@ -1,5 +1,5 @@
 // Tenfold: dragging a piece from the tray lands it on the grid and clears full lines.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 
 const N = 10;
 

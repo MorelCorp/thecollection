@@ -1,6 +1,6 @@
 // The menu on every screen size: no sideways scroll; on a tablet or monitor the game list
 // spreads over most of the width instead of staying a phone-sized column.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 
 test('menu: no horizontal scroll, the list uses the screen on big displays', async ({ page }) => {
   await page.goto('./');

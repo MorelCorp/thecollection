@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 import { ANSWERS as EN } from '../../site/games/wordy/words.js';
 import { ANSWERS } from '../../site/games/wordy/words-fr.js';
 

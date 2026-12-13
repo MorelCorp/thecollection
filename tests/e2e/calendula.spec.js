@@ -1,6 +1,6 @@
 // Calendula: take a piece from the tray, drop it on the board, tap to turn it, drag it back;
 // a full solution shows "Solved!".
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 
 const TODAY = new Date();
 const KEY = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}-${String(TODAY.getDate()).padStart(2, '0')}`;

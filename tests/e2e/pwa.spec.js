@@ -1,6 +1,6 @@
 // Offline play and updates. Chromium only: Playwright cannot drive service
 // workers in WebKit. The service worker code is standard and runs the same on iOS.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.js';
 import { GAMES } from '../../site/js/games.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
