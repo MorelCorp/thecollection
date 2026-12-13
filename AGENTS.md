@@ -24,7 +24,7 @@ site/
   games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
 templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
 docs/new-game.md     how to make a game: read this, not the other games
-docs/future-games.md backlog of games to add later
+docs/future-games.md backlog: games to add later, then app to-dos
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
 scripts/             serve.mjs (dev server), new-game.mjs (scaffold), make-icons.py,
                      make-wordy-words.py, make-wordy-words-fr.py (ran once each, see below)
@@ -87,10 +87,11 @@ are enough. Shared kit: `css/game.css` (page layout), `js/input.js` (gestures, k
 test (`tests/e2e/games.spec.js`). Rules live in a DOM-free `logic.js` with unit tests. Give each
 game an original name and look. Doubles and Wordy predate the kit and do not use `game.css`.
 
-## Future games
+## Future games and to-dos
 
-`docs/future-games.md` is the backlog of games JF wants to add. When JF mentions a new game
-idea, add it there in the format the file shows. When a game ships, move it to "Done".
+`docs/future-games.md` is the backlog: games JF wants to add, then "App to-dos" (menu, splash,
+kit...). When JF mentions a new game idea or an app improvement, add it there in the format the
+file shows. When it ships, move it to "Done".
 
 ## Supervised coding (Opus plans and reviews, Sonnet codes)
 
@@ -112,11 +113,17 @@ amounts of code itself:
 Do the work yourself, without delegating, when it is a few lines or mostly judgement (save
 migrations, word lists, release steps).
 
-## iPhone UI
+## Screens: iPhone first, but every size works
 
-Design for a 375–430 pt wide portrait screen first: `viewport-fit=cover` + `env(safe-area-inset-*)`,
+Design for a 375–430 pt wide portrait iPhone first: `viewport-fit=cover` + `env(safe-area-inset-*)`,
 touch targets ≥ 44 px, sizes from `vw`/`dvh` with `min()`/`clamp()`, `touch-action: none` on
 swipe areas, no page scroll during play. Check both iPhone SE and Pro Max sizes.
+
+Every game must also work well on a large tablet (iPad Pro, Android tablet; portrait and
+landscape) and on a computer monitor (1920×1080, mouse and keyboard). "Work well" means the
+board grows to use the screen instead of staying a phone-sized column in the middle, text and
+buttons scale up with it, nothing scrolls, and on a computer every action works with the mouse
+(and keys where the game has them).
 
 ## Commands
 
