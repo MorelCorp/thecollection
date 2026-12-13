@@ -46,4 +46,11 @@ export const GAMES = [
     path: 'games/calendula/',
     icon: 'games/calendula/icon.svg',
   },
+  {
+    id: 'pagoda',
+    title: 'Pagode',
+    tagline: 'Retirez les tuiles par paires identiques jusqu\'à vider la pagode.',
+    path: 'games/pagoda/',
+    icon: 'games/pagoda/icon.svg',
+  },
 ];

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#12141c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Pagode · La Collection</title>
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/game.css" />
+    <link rel="stylesheet" href="pagoda.css" />
+    <script type="module" src="pagoda.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="nav">
+        <a class="btn btn-small back" href="../../" aria-label="Retour à La Collection">‹ Jeux</a>
+        <button type="button" class="btn help-btn"></button>
+      </div>
+      <h1>Pagode</h1>
+      <div class="scores">
+        <div class="score-box">
+          <span class="label">Tuiles</span>
+          <span class="value" id="tiles">0</span>
+        </div>
+        <div class="score-box" id="streak-box" hidden>
+          <span class="label">Série</span>
+          <span class="value" id="streak">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions">
+      <div class="seg" role="group" aria-label="Mode de jeu">
+        <button id="mode-daily" type="button" class="btn btn-small">Du jour</button>
+        <button id="mode-free" type="button" class="btn btn-small">Libre</button>
+      </div>
+      <button id="hint" type="button" class="btn btn-small">Indice</button>
+      <button id="new" type="button" class="btn btn-small" hidden>Nouvelle partie</button>
+      <button id="tiles-btn" type="button" class="btn btn-small">Tuiles</button>
+    </div>
+
+    <main class="play" id="play">
+      <div class="board" data-board id="board" role="group" aria-label="Pagode">
+        <div class="overlay" id="overlay" hidden>
+          <p class="overlay-title" id="overlay-title"></p>
+          <p class="overlay-text" id="overlay-text"></p>
+          <div class="overlay-actions" id="overlay-actions"></div>
+        </div>
+      </div>
+    </main>
+
+    <p class="hint">Touchez deux tuiles libres identiques.</p>
+
+    <dialog class="sheet" id="layouts" aria-label="Nouvelle partie">
+      <h2 id="layouts-title">Nouvelle partie</h2>
+      <div class="seg tile-seg" id="tile-seg" role="group" aria-label="Style de tuiles">
+        <span class="seg-label">Tuiles&nbsp;:</span>
+        <button type="button" class="btn btn-small" data-tiles="collection">Collection</button>
+        <button type="button" class="btn btn-small" data-tiles="classic">Classiques</button>
+      </div>
+      <div class="layout-list" id="layout-list"></div>
+      <div class="sheet-actions"><button type="button" class="btn" data-close>Annuler</button></div>
+    </dialog>
+  </body>
+</html>

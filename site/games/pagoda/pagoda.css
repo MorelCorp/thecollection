@@ -1,0 +1,170 @@
+/* Pagode: page layout is in css/game.css; this file is the tiles and the game's own look.
+ * The board is sized by pagoda.js (it depends on the layout): it sets --tw (tile width in px)
+ * on .board and --boardw on body. */
+
+body {
+  --game-accent: #d9534f;
+  --boardw: 0px; /* replaced by pagoda.js once the board is measured */
+}
+
+/* Short screens (iPhone SE): the hint line makes way for the board. */
+@media (max-height: 720px) {
+  .hint {
+    display: none;
+  }
+}
+
+.actions {
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(6 * var(--ui));
+}
+.actions .btn-small {
+  padding: 0 calc(10 * var(--ui));
+  white-space: nowrap;
+}
+.seg {
+  display: flex;
+  padding: calc(2 * var(--ui));
+  border-radius: calc(14 * var(--ui));
+  background: var(--surface);
+}
+.seg .btn-small {
+  background: transparent;
+  padding: 0 calc(10 * var(--ui));
+}
+.seg .btn-small[aria-pressed='true'] {
+  background: var(--game-accent);
+  color: #fff;
+}
+.actions > #new,
+.actions > #tiles-btn {
+  margin-left: auto;
+}
+.actions [hidden] {
+  display: none;
+}
+.score-box[hidden] {
+  display: none;
+}
+
+.board {
+  position: relative;
+  border-radius: calc(var(--tw) * 0.25);
+  background: radial-gradient(ellipse at 50% 40%, #2a2f48, var(--surface));
+  /* width and height are set inline by pagoda.js */
+}
+
+.tile {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--tw);
+  height: calc(var(--tw) * 4 / 3);
+  padding: calc(var(--tw) * 0.06) calc(var(--tw) * 0.03) calc(var(--tw) * 0.02) calc(var(--tw) * 0.06);
+  border-style: solid;
+  border-color: #fff8e6 #b8a47a #a08a5d #fff8e6;
+  border-width: 1px calc(var(--tw) * 0.07) calc(var(--tw) * 0.07) 1px;
+  border-radius: calc(var(--tw) * 0.14);
+  background: linear-gradient(145deg, #fffaf0, #f0e6cb);
+  box-shadow: 1px 2px 4px rgb(0 0 0 / 0.45);
+  filter: brightness(0.62) saturate(0.8);
+  transition: filter 0.15s, transform 0.12s, box-shadow 0.12s;
+  pointer-events: auto;
+}
+.tile.free {
+  filter: none;
+}
+.tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tile.sel {
+  transform: translateY(calc(var(--tw) * -0.1));
+  box-shadow: 0 0 0 calc(var(--tw) * 0.06) var(--game-accent), 2px 6px 10px rgb(0 0 0 / 0.5);
+}
+.tile.hint {
+  animation: tile-hint 0.5s ease-in-out 3;
+}
+.tile.shake {
+  animation: tile-shake 0.3s;
+}
+.tile.out {
+  pointer-events: none;
+  animation: tile-out 0.26s ease-in forwards;
+}
+.tile[hidden] {
+  display: none;
+}
+
+@keyframes tile-hint {
+  50% {
+    box-shadow: 0 0 0 calc(var(--tw) * 0.07) #ffd24a, 0 0 calc(var(--tw) * 0.5) calc(var(--tw) * 0.12) #ffd24a;
+    transform: scale(1.06);
+  }
+}
+@keyframes tile-shake {
+  20%,
+  60% {
+    transform: translateX(calc(var(--tw) * -0.08));
+  }
+  40%,
+  80% {
+    transform: translateX(calc(var(--tw) * 0.08));
+  }
+}
+@keyframes tile-out {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.hint,
+  .tile.shake {
+    animation: none;
+  }
+}
+
+.overlay {
+  border-radius: inherit;
+}
+.overlay-title {
+  font-size: clamp(calc(24 * var(--ui)), 7vw, calc(36 * var(--ui)));
+}
+.overlay-text {
+  margin-bottom: calc(10 * var(--ui));
+}
+
+.layout-list {
+  display: grid;
+  gap: calc(8 * var(--ui));
+  margin-top: calc(12 * var(--ui));
+}
+.layout-list .btn {
+  justify-content: space-between;
+  width: 100%;
+  min-height: calc(52 * var(--ui));
+}
+.layout-list small {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.overlay-text {
+  white-space: pre-line;
+}
+
+.tile-seg {
+  align-items: center;
+  margin-top: calc(10 * var(--ui));
+}
+.tile-seg .seg-label {
+  padding: 0 calc(8 * var(--ui)) 0 calc(6 * var(--ui));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tile-seg .btn-small {
+  flex: 1;
+}

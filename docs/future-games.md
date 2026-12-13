@@ -82,19 +82,6 @@ A `ready` idea is the brief: the supervising session hands it to the `game-coder
 - **Open questions:** our own name and tile art; opponent strength (greedy vs smarter); map
   pan/zoom on a small screen.
 
-### Mahjong solitaire — `TBD` · idea
-- **Pitch:** remove matching pairs of free tiles from a stacked layout until the board is clear.
-- **Genre / feel:** relaxing tile-matching solitaire.
-- **Core rules:** a tile is free if nothing is on top and its left or right side is open;
-  match two identical free tiles to remove them; win when all are gone. Hint and shuffle.
-- **Layouts:** several starting board shapes to choose from (e.g. a classic pyramid, a fortress,
-  a butterfly…). Deals that are always solvable.
-- **Controls (iPhone):** tap two tiles; undo button.
-- **Save:** layout, remaining tiles, move history (undo), best times per layout.
-- **Daily?** maybe a daily layout + deal.
-- **Open questions:** French name; tile faces (classic symbols drawn in SVG, or our own set);
-  how small tiles can get on an iPhone SE for the tall layouts.
-
 ## App to-dos
 
 Work on the app itself (menu, shell, kit), not a single game. Same statuses as above.
@@ -139,7 +126,7 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
   to list / search the games by the date they were added.
 - **Needs:** an `added` date (`YYYY-MM-DD`) on each entry of `site/js/games.js`. Backfill from
   git: Doubles 2026-12-12, Wordy 2026-12-12, Formes 2026-12-12, Trios 2026-12-12,
-  Décuple 2026-12-12, Calendula 2026-12-13.
+  Décuple 2026-12-12, Calendula 2026-12-13, Pagode 2026-12-13.
 - **Open questions:** how long a game counts as "new" (e.g. 30 days, or the last 3 added)?
   Search = a text filter on titles plus a sort (newest, most played, A–Z)?
 
@@ -160,3 +147,4 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Trios — `trios` (v0.4.0)
 - Décuple — `tenfold` (v0.5.0)
 - Calendula — `calendula` (v0.6.0)
+- Pagode — `pagoda` (v0.8.0): mahjong solitaire, daily + free play, two tile sets (Collection, Classiques)

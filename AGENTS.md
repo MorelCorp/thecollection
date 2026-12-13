@@ -39,7 +39,7 @@ no-break space before `:` (`'Score\u00a0: 12'`), no space before `!` or `?`, `�
 French words are longer than English ones: check every new label on an iPhone SE (375 px)
 for wrapping and overflow (buttons, score boxes, overlays, the update bar). App name: "La
 Collection" (the repo and URL stay `thecollection`). Game titles: Doubles, Wordy, Formes,
-Trios, Décuple, Calendula. A game's `id` never changes with its title (it keys the saves).
+Trios, Décuple, Calendula, Pagode. A game's `id` never changes with its title (it keys the saves).
 
 **Wordy's words are frozen.** Wordy plays in French (default) or English (FR/EN button), each
 with its own word list, progress and stats. `site/games/wordy/words-fr.js` (1500 answers, from
@@ -48,6 +48,11 @@ in day order (`ANSWERS[0]` = 2026-01-01, everyone gets the same word on the same
 Never reorder, insert, delete or regenerate either list: that changes the word of days already
 played. Fix a bad answer by replacing that one word in place. `tests/wordy.test.mjs` pins a few
 days of each.
+
+**Pagode's layouts and faces are frozen.** `site/games/pagoda/layouts.js` positions and the
+kind numbers in `faces.js` (0–35, same meaning in both tile sets, "Collection" and
+"Classiques") are part of the saves and of the daily deal (seeded by the date). Never edit,
+reorder or remove a released layout or renumber kinds: add a new layout instead.
 
 ## Saves: rules that keep player data safe
 
