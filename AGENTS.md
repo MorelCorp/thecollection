@@ -24,6 +24,7 @@ site/
   games/<id>/        one folder per game: index.html, <id>.js, <id>.css, icon.svg, logic.js
 templates/game/      what `npm run new-game` copies (+ templates/game.test.mjs)
 docs/new-game.md     how to make a game: read this, not the other games
+docs/future-games.md backlog of games to add later
 tests/               node:test unit tests (*.test.mjs) + Playwright e2e (e2e/)
 scripts/             serve.mjs (dev server), new-game.mjs (scaffold), make-icons.py,
                      make-wordy-words.py, make-wordy-words-fr.py (ran once each, see below)
@@ -85,6 +86,31 @@ are enough. Shared kit: `css/game.css` (page layout), `js/input.js` (gestures, k
 `.help-btn` and `startShell({ help })` (`tests/games.test.mjs`), and passes the generic e2e smoke
 test (`tests/e2e/games.spec.js`). Rules live in a DOM-free `logic.js` with unit tests. Give each
 game an original name and look. Doubles and Wordy predate the kit and do not use `game.css`.
+
+## Future games
+
+`docs/future-games.md` is the backlog of games JF wants to add. When JF mentions a new game
+idea, add it there in the format the file shows. When a game ships, move it to "Done".
+
+## Supervised coding (Opus plans and reviews, Sonnet codes)
+
+Claude sessions here default to `opusplan` (`.claude/settings.json`): Opus in plan mode,
+Sonnet otherwise. So plan in plan mode, then let the Sonnet session or the `game-coder`
+agent write the code. To save tokens, the planning/reviewing side does not write large
+amounts of code itself:
+
+1. **Plan** (Opus): turn the request or a `ready` idea from `docs/future-games.md` into a brief:
+   goal, rules, `id`/title/colour, save shape, controls, files to touch, done criteria. Settle
+   open questions with JF first.
+2. **Delegate**: hand the brief to the `game-coder` agent (`.claude/agents/game-coder.md`,
+   runs on Sonnet), in the foreground. Big work goes in several briefs (e.g. `logic.js` + tests
+   first, then the page), so each review stays small.
+3. **Review** (Opus): read the report and `git diff`, run `npm test` / `npm run test:e2e`.
+   Small fixes: do them directly. Bigger ones: send a follow-up brief to the coder.
+4. **Release** (Opus): bump `VERSION`, commit, and push only after JF's OK (see "Releasing").
+
+Do the work yourself, without delegating, when it is a few lines or mostly judgement (save
+migrations, word lists, release steps).
 
 ## iPhone UI
 
