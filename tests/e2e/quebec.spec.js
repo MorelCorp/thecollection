@@ -30,3 +30,22 @@ test('against the computer: it plays a tile after ours', async ({ page }) => {
   await expect(page.locator('#turn')).toHaveText('Votre tour', { timeout: 5000 });
   expect((await saved(page)).game.placed.length).toBeGreaterThanOrEqual(3);
 });
+
+test('tapping a placed tile shows how its features score; × closes it', async ({ page }) => {
+  await page.goto('games/quebec/');
+  await page.locator('[data-act="solo"]').click();
+  await expect(page.locator('#info')).toBeHidden();
+  await page.locator('#map .tile').first().click(); // la Citadelle: quartier, rue, two fields
+  await expect(page.locator('#info')).toBeVisible();
+  await expect(page.locator('#info .feat-title')).toHaveCount(4);
+  await expect(page.locator('#info .feat-title').first()).toContainText('Quartier en cours');
+  await expect(page.locator('#info')).toContainText('Rue en cours');
+  await expect(page.locator('#l-info .hl')).toHaveCount(1);
+  await page.locator('#info-close').click();
+  await expect(page.locator('#info')).toBeHidden();
+  // A placed tile still works as before: tapping a spot hides the card and drafts there.
+  await page.locator('#map .tile').first().click();
+  await page.locator('.spot').first().click();
+  await expect(page.locator('#info')).toBeHidden();
+  await expect(page.locator('.draft')).toHaveCount(1);
+});

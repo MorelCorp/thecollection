@@ -50,6 +50,7 @@
               <g id="l-draft"></g>
               <g id="l-habs"></g>
               <g id="l-hspots"></g>
+              <g id="l-info"></g>
               <g id="l-fx"></g>
             </g>
           </svg>
@@ -59,6 +60,10 @@
             <button id="center" type="button" class="btn btn-small tool">Centrer</button>
           </div>
           <div class="toast" id="toast" role="status" hidden></div>
+          <div class="info" id="info" role="dialog" aria-label="Comment ça marque" hidden>
+            <button type="button" class="info-close" id="info-close" aria-label="Fermer">×</button>
+            <div id="info-body"></div>
+          </div>
           <div class="overlay" id="overlay" hidden>
             <p class="overlay-title" id="overlay-title"></p>
             <p class="overlay-text" id="overlay-text"></p>

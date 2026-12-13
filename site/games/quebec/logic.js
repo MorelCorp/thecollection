@@ -296,6 +296,53 @@ export function analyze(state) {
 
 // ---- Scoring -------------------------------------------------------------------------
 
+/**
+ * What the features of tile (x, y) are and what they are worth, for the info card: one entry
+ * per distinct feature (two features of the tile in the same comp share one entry), cities
+ * first, then roads, church, fields. Pass `feature` to get only that feature's entry.
+ * Entry: { type, features [indexes on this tile], complete, tiles, shields, neighbours,
+ *   citiesDone, citiesOpen (field), owners [n0, n1], cells, now, ifComplete }
+ * `now` = what it is worth today (complete: its points; open: its end-of-game points);
+ * `ifComplete` = what it would be worth complete (null for fields).
+ */
+export function featureInfo(state, x, y, feature = null) {
+  const a = build(state.placed, state.habitants);
+  const i = a.cells.get(ck(x, y));
+  if (i === undefined) return [];
+  const fs = a.rt[i].features;
+  const byComp = new Map();
+  fs.forEach((_, f) => {
+    if (feature !== null && f !== feature) return;
+    const c = a.at(x, y, f);
+    if (!byComp.has(c)) byComp.set(c, []);
+    byComp.get(c).push(f);
+  });
+  const ORDER = { city: 0, road: 1, church: 2, field: 3 };
+  return [...byComp]
+    .map(([c, features]) => {
+      const done = c.type === 'field' ? c.touches.filter((id) => a.comps[id].complete).length : 0;
+      let ifComplete = null;
+      if (c.type === 'road') ifComplete = c.tiles;
+      else if (c.type === 'city') ifComplete = 2 * (c.tiles + c.shields);
+      else if (c.type === 'church') ifComplete = 9;
+      return {
+        type: c.type,
+        features,
+        complete: c.complete,
+        tiles: c.tiles,
+        shields: c.shields,
+        neighbours: c.neighbours,
+        citiesDone: done,
+        citiesOpen: c.type === 'field' ? c.touches.length - done : 0,
+        owners: c.owners.slice(),
+        cells: c.cells.map((p) => ({ ...p })),
+        now: value(c, a.comps),
+        ifComplete,
+      };
+    })
+    .sort((p, q) => ORDER[p.type] - ORDER[q.type] || p.features[0] - q.features[0]);
+}
+
 /** What a feature is worth now: complete = full points, open = end-of-game points. */
 function value(comp, comps) {
   switch (comp.type) {

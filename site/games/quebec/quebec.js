@@ -36,6 +36,7 @@ const human = () => !!state && state.phase !== 'over' && state.turn === 0;
 
 /** Save now. Call after every change: iOS can kill the app at any moment. `prev` = the state before the change. */
 function commit(prev) {
+  hideInfo(); // what it showed may have changed
   if (state.phase === 'over' && prev && prev.phase !== 'over') {
     if (state.mode === 'solo') {
       newRecord = save.best == null || state.scores[0] > save.best;
@@ -261,7 +262,7 @@ function renderUI() {
 
   let hint = 'Choisissez un mode de jeu.';
   if (state) {
-    if (state.phase === 'over') hint = 'Partie terminée. Faites glisser la carte pour la parcourir.';
+    if (state.phase === 'over') hint = 'Partie terminée. Touchez une tuile pour voir ce qu’elle a rapporté.';
     else if (!human() || busy) hint = 'L’ordi joue…';
     else if (state.phase === 'habitant') hint = 'Placez un habitant sur la tuile, ou passez.';
     else if (!draft) hint = 'Touchez une case en pointillé pour poser la tuile.';
@@ -398,6 +399,7 @@ function later(fn, ms) {
 }
 
 function newGame(mode) {
+  hideInfo();
   token += 1;
   busy = false;
   draft = null;
@@ -456,25 +458,113 @@ function finishTurn(f) {
 }
 
 function tapMap(sx, sy) {
-  if (!human() || busy || overlayOpen) return;
+  if (!state || overlayOpen) return;
   const w = toWorld(sx, sy);
-  if (state.phase === 'place') {
+  const mine = human() && !busy;
+  if (mine && state.phase === 'place') {
     const c = cellOf(w.x, w.y);
     const rots = spotRots.get(`${c.x},${c.y}`);
-    if (!rots) return;
-    if (draft && draft.x === c.x && draft.y === c.y) return rotate();
-    draft = { x: c.x, y: c.y, rot: rots[0] };
-    render();
-  } else if (state.phase === 'habitant') {
+    if (rots) {
+      hideInfo();
+      if (draft && draft.x === c.x && draft.y === c.y) return rotate();
+      draft = { x: c.x, y: c.y, rot: rots[0] };
+      return render();
+    }
+  } else if (mine && state.phase === 'habitant') {
     let best = null;
     let bd = Math.max(16, 30 / view.k) ** 2;
     for (const h of hspots) {
       const d = (h.x - w.x) ** 2 + (h.y - w.y) ** 2;
       if (d <= bd) { bd = d; best = h; }
     }
-    if (best) finishTurn(best.f);
+    if (best) {
+      hideInfo();
+      return finishTurn(best.f);
+    }
   }
+  // Anything else: a placed habitant or tile tells how it scores.
+  showInfoAt(w);
 }
+
+// ---- Info card: how a tapped tile or habitant scores -------------------------------------------
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
+const pts = (n) => `${n} pt${n > 1 ? 's' : ''}`;
+
+function whoLine(e) {
+  const [a, b] = e.owners;
+  if (e.type !== 'field' && e.complete) return 'Terminé : les points sont allés à qui y avait le plus d’habitants.';
+  if (!a && !b) return 'Aucun habitant : libre.';
+  if (state.mode !== 'cpu') return `<span class="who p0">Votre habitant${a > 1 ? `s ×${a}` : ''}</span>`;
+  const parts = [];
+  if (a) parts.push(`<span class="who p0">Vous ×${a}</span>`);
+  if (b) parts.push(`<span class="who p1">Ordi ×${b}</span>`);
+  const tie = a && a === b ? ' (égalité : les deux marquent)' : '';
+  return `Habitants : ${parts.join(' · ')}${tie}`;
+}
+
+function featHtml(e) {
+  let title;
+  const lines = [];
+  if (e.type === 'road') {
+    title = e.complete ? 'Rue terminée' : 'Rue en cours';
+    lines.push(`${plural(e.tiles, 'tuile')}. 1 point par tuile, terminée ou en fin de partie.`);
+  } else if (e.type === 'city') {
+    title = e.complete ? 'Quartier terminé' : 'Quartier en cours';
+    const lys = e.shields ? `, ${plural(e.shields, 'fleur de lys', 'fleurs de lys')}` : '';
+    lines.push(`${plural(e.tiles, 'tuile')}${lys}.`);
+    lines.push(e.complete
+      ? '2 points par tuile et par fleur de lys.'
+      : `Terminé : 2 points par tuile et par fleur de lys (${pts(e.ifComplete)}). Inachevé en fin de partie : 1 point chacun.`);
+  } else if (e.type === 'church') {
+    title = e.complete ? 'Église entourée' : 'Église';
+    lines.push(`${e.neighbours}/8 tuiles voisines posées.`);
+    lines.push(e.complete ? 'Entourée : 9 points.' : 'Entourée : 9 points. Sinon, en fin de partie : 1 + 1 par voisine.');
+  } else {
+    title = 'Champ (ferme)';
+    const open = e.citiesOpen ? `, et ${plural(e.citiesOpen, 'quartier en cours', 'quartiers en cours')}` : '';
+    const done = e.citiesDone ? plural(e.citiesDone, 'quartier terminé', 'quartiers terminés') : 'aucun quartier terminé';
+    lines.push(`Touche ${done}${open}.`);
+    lines.push('En fin de partie seulement : 3 points par quartier terminé qu’il touche.');
+  }
+  lines.push(whoLine(e));
+  return `<div class="feat"><div class="feat-title">${title}<span class="pts">${pts(e.now)}</span></div>` +
+    lines.map((l) => `<p>${l}</p>`).join('') + '</div>';
+}
+
+/** Placed habitant under world point w (or null). */
+function habitantAt(w) {
+  let best = null;
+  let bd = Math.max(14, 22 / view.k) ** 2;
+  for (const h of state.habitants) {
+    const t = tileAt(h.x, h.y);
+    const a = anchors(t.t, t.rot)[h.feature];
+    const d = (h.x * 100 + a.x - w.x) ** 2 + (h.y * 100 + a.y - 3 - w.y) ** 2;
+    if (d <= bd) { bd = d; best = h; }
+  }
+  return best;
+}
+
+function showInfoAt(w) {
+  const h = habitantAt(w);
+  const c = cellOf(w.x, w.y);
+  const t = h ? tileAt(h.x, h.y) : tileAt(c.x, c.y);
+  if (!t) return hideInfo();
+  const list = L.featureInfo(state, t.x, t.y, h ? h.feature : null);
+  if (!list.length) return hideInfo();
+  $('info-body').innerHTML = list.map(featHtml).join('');
+  const cells = h ? list[0].cells : [{ x: t.x, y: t.y }];
+  $('l-info').innerHTML = cells
+    .map((p) => `<rect class="hl" x="${p.x * 100 + 2}" y="${p.y * 100 + 2}" width="96" height="96" rx="6"/>`)
+    .join('');
+  $('info').hidden = false;
+}
+
+function hideInfo() {
+  $('info').hidden = true;
+  $('l-info').innerHTML = '';
+}
+$('info-close').addEventListener('click', hideInfo);
 
 function rotate() {
   if (!draft || busy || !human()) return;
@@ -663,6 +753,7 @@ startShell({
       <h3>Commandes</h3>
       <ul>
         <li>Carte : glissez pour la déplacer, pincez pour zoomer. Sur ordinateur : glisser à la souris, molette pour zoomer, flèches pour déplacer, + et − pour zoomer. « Centrer » recadre la ville.</li>
+        <li>Touchez une tuile posée pour voir ce qu’elle rapporte, ou un habitant pour voir ce qu’il garde.</li>
         <li>R : tourner. Entrée : valider ou passer.</li>
       </ul>
       <p>La partie est enregistrée après chaque coup.</p>`,

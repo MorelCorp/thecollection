@@ -403,3 +403,43 @@ test('isValidState rejects broken saves', () => {
   assert.ok(!L.isValidState({ ...good, hand: null }));
   assert.ok(!L.isValidState({ placed: 'x' }));
 });
+
+// ---- Info card ----------------------------------------------------------------------------
+
+test('featureInfo: a quartier with a fleur de lys, open then complete; its field', () => {
+  // M (city N W with shield) + E above (city S): open city of 2 tiles, 1 shield.
+  const st = scene({ tiles: [[0, 0, 'M', 0], [0, -1, 'E', 2]], habs: [[0, 0, 0, 0]], hand: 'E', stack: ['B'] });
+  const info = L.featureInfo(st, 0, 0);
+  assert.deepEqual(info.map((e) => e.type), ['city', 'field']);
+  const c = info[0];
+  assert.equal(c.complete, false);
+  assert.equal(c.tiles, 2);
+  assert.equal(c.shields, 1);
+  assert.equal(c.now, 3); // open: 1 per tile and per shield
+  assert.equal(c.ifComplete, 6);
+  assert.deepEqual(c.owners, [1, 0]);
+  assert.equal(info[1].citiesDone, 0);
+  assert.equal(info[1].now, 0);
+  // Only the habitant's feature.
+  assert.deepEqual(L.featureInfo(st, 0, 0, 0).map((e) => e.type), ['city']);
+  // Close it: complete, the field now touches a done quartier.
+  const done = L.placeTile(st, -1, 0, 1);
+  const d = L.featureInfo(done, 0, 0);
+  assert.equal(d[0].complete, true);
+  assert.equal(d[0].now, 8);
+  assert.equal(d[1].citiesDone, 1);
+  assert.equal(d[1].now, 3);
+  assert.deepEqual(L.featureInfo(done, 5, 5), []);
+});
+
+test('featureInfo: a church counts its neighbours; one entry per distinct feature', () => {
+  const st = scene({ tiles: [[0, 0, 'B', 0], [1, 0, 'B', 0]], hand: 'B', stack: ['B'] });
+  const info = L.featureInfo(st, 0, 0);
+  assert.equal(info[0].type, 'church');
+  assert.equal(info[0].neighbours, 1);
+  assert.equal(info[0].now, 2);
+  assert.equal(info[0].ifComplete, 9);
+  // U: one road and two fields; X: four roads, four fields (all distinct).
+  assert.equal(L.featureInfo(scene({ tiles: [[0, 0, 'U', 0]], hand: 'B' }), 0, 0).length, 3);
+  assert.equal(L.featureInfo(scene({ tiles: [[0, 0, 'X', 0]], hand: 'B' }), 0, 0).length, 8);
+});
