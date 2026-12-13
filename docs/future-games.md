@@ -120,4 +120,6 @@ Work on the app itself (menu, shell, kit), not a single game. Same statuses as a
 - Calendula — `calendula` (v0.6.0)
 - Pagode — `pagoda` (v0.8.0): mahjong solitaire, daily + free play, two tile sets (Collection, Classiques)
 - Vieux-Québec — `quebec` (v0.9.0): tile-laying (Carcassonne base rules, our own look), solo or vs the computer, farms included
+  - v0.11.6–v0.12.0: upright habitants without rings, tap a tile or habitant to see how it scores,
+    two-tile variant (option at the start: each player keeps a second tile and picks which to lay)
 - Dés brillants — `dice` (v0.11.0): dice-and-sheet solo game (That's Pretty Clever rules incl. the solo variant, our own gem sheet "Joyaux")

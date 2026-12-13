@@ -322,6 +322,67 @@ h1 {
   overflow: hidden;
   box-shadow: 0 0 0 2px var(--line);
 }
+.hands {
+  position: relative;
+  display: flex;
+}
+/* Two-tile variant: the second tile tucked under the corner of the first, like a hand of cards. */
+body.two .hands {
+  padding-right: calc(var(--hand) * 0.32);
+  padding-bottom: calc(var(--hand) * 0.12);
+}
+.spare {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--hand) * 0.58);
+  height: calc(var(--hand) * 0.58);
+  padding: 0;
+  border: 0;
+  border-radius: calc(5 * var(--ui));
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+.spare[hidden] {
+  display: none;
+}
+.spare:disabled {
+  box-shadow: 0 0 0 2px var(--line);
+  opacity: 0.5;
+  cursor: default;
+}
+.spare svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.two .tray-info .turn,
+body.two .tray-info .line {
+  white-space: normal;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--ui));
+  margin: 0 auto calc(10 * var(--ui));
+  max-width: calc(340 * var(--ui));
+  font-size: calc(15 * var(--ui));
+  text-align: left;
+  cursor: pointer;
+}
+.opt input {
+  width: calc(22 * var(--ui));
+  height: calc(22 * var(--ui));
+  flex: none;
+  accent-color: var(--accent);
+}
+
 .tray-info {
   min-width: 0;
   display: grid;
@@ -409,5 +470,12 @@ h1 {
     flex-wrap: wrap;
     justify-content: center;
     white-space: normal;
+  }
+}
+
+/* Narrow phones, two-tile variant: smaller tiles in the tray, so the info keeps its room. */
+@media (max-width: 400px) {
+  body.two {
+    --hand: min(64px, 17vw);
   }
 }

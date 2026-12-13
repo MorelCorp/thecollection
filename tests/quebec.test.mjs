@@ -443,3 +443,52 @@ test('featureInfo: a church counts its neighbours; one entry per distinct featur
   assert.equal(L.featureInfo(scene({ tiles: [[0, 0, 'U', 0]], hand: 'B' }), 0, 0).length, 3);
   assert.equal(L.featureInfo(scene({ tiles: [[0, 0, 'X', 0]], hand: 'B' }), 0, 0).length, 8);
 });
+
+// ---- Two-tile variant ---------------------------------------------------------------------
+
+test('two tiles: the player holds a second tile and can swap it; counts stay exact', () => {
+  const st = L.newGame('solo', seeded(7), { twoTiles: true });
+  assert.equal(st.twoTiles, true);
+  assert.ok(st.hand && st.spare[0]);
+  assert.equal(st.spare[1], null);
+  assert.equal(st.stack.length + st.discarded.length, L.TOTAL_TILES - 3);
+  assert.ok(L.isValidState(st));
+  const sw = L.swapTile(st);
+  assert.equal(sw.hand, st.spare[0]);
+  assert.equal(sw.spare[0], st.hand);
+  assert.ok(L.isValidState(sw));
+  const one = L.newGame('solo', seeded(7));
+  assert.equal(L.swapTile(one), one); // not in the variant: nothing to swap
+});
+
+test('two tiles: a whole game vs the computer stays valid and ends with no spare', () => {
+  for (const seed of [1, 2, 3]) {
+    let st = L.newGame('cpu', seeded(seed), { twoTiles: true });
+    const rng = seeded(seed + 100);
+    let swaps = 0;
+    while (st.phase !== 'over') {
+      const m = L.cpuMove(st, rng);
+      if (m.swap) {
+        st = L.swapTile(st);
+        swaps++;
+      }
+      st = L.placeTile(st, m.x, m.y, m.rot);
+      assert.notEqual(st.phase, 'place', 'the move was legal');
+      st = L.placeHabitant(st, L.habitantOptions(st).includes(m.feature) ? m.feature : null);
+      assert.ok(L.isValidState(st), `seed ${seed}`);
+    }
+    assert.deepEqual(st.spare, [null, null]);
+    assert.ok(swaps > 0, 'the computer uses its second tile sometimes');
+    assert.equal(st.placed.length + st.discarded.length, L.TOTAL_TILES);
+  }
+});
+
+test('two tiles: a version-1 save upgrades to a valid one-tile game', () => {
+  const st = L.newGame('cpu', seeded(4));
+  const { twoTiles, spare, ...v1 } = st;
+  assert.equal(L.isValidState(v1), false);
+  const up = L.upgradeV1(v1);
+  assert.ok(L.isValidState(up));
+  assert.equal(up.twoTiles, false);
+  assert.equal(L.upgradeV1(null), null);
+});

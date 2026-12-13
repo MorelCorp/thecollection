@@ -11,10 +11,13 @@ const GAME_ID = 'quebec';
 
 // Saved as tc:game:quebec. Bump `version` and add a migration if this shape changes
 // (AGENTS.md, "Saves"). Released saves must keep loading forever.
+// v2: the two-tile variant (game.twoTiles, game.spare; twoTiles = the option last chosen).
 const store = gameStore(GAME_ID, {
-  version: 1,
-  defaults: { game: null, best: null, stats: { played: 0, wins: 0, losses: 0 } },
-  migrations: {},
+  version: 2,
+  defaults: { game: null, best: null, stats: { played: 0, wins: 0, losses: 0 }, twoTiles: false },
+  migrations: {
+    1: (d) => ({ ...d, game: L.upgradeV1(d.game), twoTiles: false }),
+  },
 });
 
 const $ = (id) => document.getElementById(id);
@@ -236,6 +239,17 @@ function renderUI() {
       ? `<span class="grp">${figIcon(0)}×${state.left[0]}</span><span class="grp">${figIcon(1)}×${state.left[1]}</span>`
       : `<span class="grp">${figIcon(0)}×${state.left[0]}</span><span>habitants</span>`;
 
+  // Two-tile variant: the player's second tile; tap it to lay it instead.
+  const two = !!state?.twoTiles && state.phase !== 'over';
+  const spareBtn = $('spare');
+  spareBtn.hidden = !two;
+  document.body.classList.toggle('two', two);
+  if (two) {
+    const other = state.spare[0];
+    $('spare-svg').innerHTML = other ? tileMarkup(other, 0, 0, 0) : '';
+    spareBtn.disabled = !(human() && !busy && state.phase === 'place' && other && L.legalPlacements(state, other).length);
+  }
+
   // The tile shown in the tray: the one in hand (turned like the draft), else the one just laid.
   const hand = $('hand');
   if (!state) hand.innerHTML = '';
@@ -265,6 +279,7 @@ function renderUI() {
     if (state.phase === 'over') hint = 'Partie terminée. Touchez une tuile pour voir ce qu’elle a rapporté.';
     else if (!human() || busy) hint = 'L’ordi joue…';
     else if (state.phase === 'habitant') hint = 'Placez un habitant sur la tuile, ou passez.';
+    else if (!draft && state.twoTiles && state.spare[0]) hint = 'Touchez une case en pointillé, ou l’autre tuile pour changer.';
     else if (!draft) hint = 'Touchez une case en pointillé pour poser la tuile.';
     else if (rots.length > 1) hint = 'Touchez la tuile pour la tourner, puis validez.';
     else hint = 'Validez pour poser la tuile.';
@@ -345,6 +360,8 @@ function openStart() {
   const best = save.best == null ? '—' : save.best;
   showOverlay({
     title: 'Nouvelle partie',
+    extra: `<label class="opt"><input type="checkbox" id="opt-two"${save.twoTiles ? ' checked' : ''}/>` +
+      '<span>Variante : 2 tuiles en main, vous choisissez laquelle poser</span></label>',
     text: `Record solo : ${best}\nContre l’ordi : ${s.wins} victoire${s.wins > 1 ? 's' : ''}, ${s.losses} défaite${s.losses > 1 ? 's' : ''}`,
     buttons: [
       { act: 'solo', label: 'Solo', primary: true },
@@ -384,6 +401,11 @@ function openEnd() {
   $('overlay-text').style.whiteSpace = '';
 }
 
+$('overlay-extra').addEventListener('change', (e) => {
+  if (e.target.id !== 'opt-two') return;
+  save.twoTiles = e.target.checked;
+  persist();
+});
 $('overlay-actions').addEventListener('click', (e) => {
   const act = e.target.closest('button')?.dataset.act;
   if (act === 'solo' || act === 'cpu') newGame(act);
@@ -405,7 +427,7 @@ function newGame(mode) {
   draft = null;
   newRecord = false;
   const prev = state;
-  state = L.newGame(mode);
+  state = L.newGame(mode, Math.random, { twoTiles: !!save.twoTiles });
   hideOverlay();
   commit(prev && prev.phase === 'over' ? state : null);
   centerView();
@@ -566,6 +588,21 @@ function hideInfo() {
 }
 $('info').addEventListener('click', hideInfo); // a tap anywhere on the card closes it
 
+/** Two-tile variant: lay the other tile instead; the draft stays put if that tile fits there. */
+function swap() {
+  if (!human() || busy || overlayOpen || state.phase !== 'place') return;
+  const prev = state;
+  state = L.swapTile(state);
+  if (state === prev) return;
+  commit(prev);
+  const keep = draft;
+  draft = null;
+  renderMap(); // recomputes the spots for the new tile
+  const rots = keep && spotRots.get(`${keep.x},${keep.y}`);
+  if (rots) draft = { x: keep.x, y: keep.y, rot: rots[0] };
+  render();
+}
+
 function rotate() {
   if (!draft || busy || !human()) return;
   const rots = spotRots.get(`${draft.x},${draft.y}`) || [];
@@ -598,7 +635,7 @@ function cpuTurn() {
   later(() => {
     const m = L.cpuMove(state);
     const prev = state;
-    state = L.placeTile(prev, m.x, m.y, m.rot);
+    state = L.placeTile(m.swap ? L.swapTile(prev) : prev, m.x, m.y, m.rot);
     commit(prev);
     ensureVisible(m.x, m.y);
     render();
@@ -691,6 +728,7 @@ $('zout').addEventListener('click', () => zoomMid(1 / 1.35));
 $('center').addEventListener('click', centerView);
 $('new').addEventListener('click', askNew);
 $('rotate').addEventListener('click', rotate);
+$('spare').addEventListener('click', swap);
 $('ok').addEventListener('click', okButton);
 
 const pan = (dx, dy) => () => {
@@ -701,6 +739,8 @@ const pan = (dx, dy) => () => {
 };
 keys({
   r: () => !overlayOpen && rotate(),
+  e: swap,
+  E: swap,
   R: () => !overlayOpen && rotate(),
   Enter: () => !overlayOpen && okButton(),
   '+': () => zoomMid(1.25),
@@ -748,6 +788,7 @@ startShell({
       <h3>Modes</h3>
       <ul>
         <li>Solo : battez votre record.</li>
+        <li>Variante 2 tuiles (à cocher en début de partie) : chacun garde une deuxième tuile en main. À votre tour, touchez-la (touche E) pour la poser à la place de l’autre. Après avoir joué, vous en reprenez une à la pioche.</li>
         <li>Contre l’ordi : vous jouez en premier. L’ordi cherche le meilleur coup du moment, sans voir la pioche.</li>
       </ul>
       <h3>Commandes</h3>

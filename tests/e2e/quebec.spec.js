@@ -51,3 +51,44 @@ test('tapping a placed tile shows how its features score; × closes it', async (
   await expect(page.locator('#info')).toBeHidden();
   await expect(page.locator('.draft')).toHaveCount(1);
 });
+
+test('two-tile variant: tick it, swap tiles, lay the other one; the choice is remembered', async ({ page }) => {
+  await page.goto('games/quebec/');
+  await page.locator('#opt-two').check();
+  await page.locator('[data-act="solo"]').click();
+  await expect(page.locator('#spare')).toBeVisible();
+  const g0 = (await saved(page)).game;
+  expect(g0.twoTiles).toBe(true);
+  expect(g0.spare[0]).toBeTruthy();
+  await page.locator('#spare').click();
+  const g1 = (await saved(page)).game;
+  expect(g1.hand).toBe(g0.spare[0]);
+  expect(g1.spare[0]).toBe(g0.hand);
+  await page.locator('.spot').first().click();
+  await page.locator('#ok').click();
+  await page.locator('#ok').click(); // pass the habitant
+  const g2 = (await saved(page)).game;
+  expect(g2.placed[1].t).toBe(g0.spare[0]);
+  expect(g2.spare[0]).toBe(g0.hand); // kept, and a new tile in hand
+  expect((await saved(page)).twoTiles).toBe(true);
+  page.once('dialog', (d) => d.accept());
+  await page.locator('#new').click();
+  await expect(page.locator('#overlay')).toBeVisible(); // a fresh start overlay: still ticked
+  await expect(page.locator('#opt-two')).toBeChecked();
+});
+
+test('a version-1 save (before the variant) still loads', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(async () => {
+    const L = await import('./games/quebec/logic.js');
+    const { twoTiles, spare, ...g } = L.newGame('solo');
+    localStorage.setItem('tc:game:quebec', JSON.stringify({ v: 1, data: { game: g, best: 12, stats: { played: 1, wins: 0, losses: 0 } } }));
+  });
+  await page.goto('games/quebec/');
+  await expect(page.locator('#overlay')).toBeHidden(); // resumed, not a new game
+  await expect(page.locator('#spare')).toBeHidden();
+  const d = await saved(page);
+  expect(d.twoTiles).toBe(false);
+  expect(d.best).toBe(12);
+  await expect(page.locator('#score1')).toHaveText('12');
+});

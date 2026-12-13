@@ -375,33 +375,57 @@ function shuffle(arr, rng) {
   return arr;
 }
 
-/** Draw the next playable tile into `st.hand` (a fresh, mutable copy), or finish the game. */
+/** Next tile of the stack that can be laid somewhere (the others are thrown away), or null. */
+function nextPlayable(st) {
+  while (st.stack.length) {
+    const t = st.stack.shift();
+    if (legalFor(st.placed, t).length) return t;
+    st.discarded.push(t);
+    st.lastDiscarded.push(t);
+  }
+  return null;
+}
+
+/**
+ * Draw the next playable tile into `st.hand` (a fresh, mutable copy), or finish the game.
+ * Two-tile variant: the player whose turn it is also keeps `spare[turn]`, a second playable
+ * tile; a spare that no longer fits anywhere is thrown away and replaced.
+ */
 function draw(st) {
   st.hand = null;
   st.lastDiscarded = [];
-  while (st.stack.length) {
-    const t = st.stack.shift();
-    if (legalFor(st.placed, t).length) {
-      st.hand = t;
-      st.phase = 'place';
-      return;
-    }
-    st.discarded.push(t);
-    st.lastDiscarded.push(t);
+  const p = st.turn;
+  if (st.twoTiles && st.spare[p] !== null && !legalFor(st.placed, st.spare[p]).length) {
+    st.discarded.push(st.spare[p]);
+    st.lastDiscarded.push(st.spare[p]);
+    st.spare[p] = null;
+  }
+  st.hand = nextPlayable(st);
+  if (st.twoTiles) {
+    if (st.hand === null) {
+      st.hand = st.spare[p];
+      st.spare[p] = null;
+    } else if (st.spare[p] === null) st.spare[p] = nextPlayable(st);
+  }
+  if (st.hand !== null) {
+    st.phase = 'place';
+    return;
   }
   finish(st);
 }
 
 /**
- * Start a game. mode: 'solo' | 'cpu'. State (all JSON-safe):
- * { mode, stack (top first), placed [{x,y,t,rot}], habitants [{player,x,y,feature}],
+ * Start a game. mode: 'solo' | 'cpu'; `twoTiles`: the two-tile variant (each player holds a
+ * second tile and picks which one to lay). State (all JSON-safe):
+ * { mode, twoTiles, spare [tile id | null x2] (the second tile of each player; null when not in
+ *   the variant or none left), stack (top first), placed [{x,y,t,rot}], habitants [{player,x,y,feature}],
  *   scores [n,n], tally [{roads,cities,churches,farms} x2] (scores split by source; the sum of a
  *   tally is that player's score), left [n,n] (habitants in hand), turn, phase
  *   'place'|'habitant'|'over', hand (tile id | null), final (breakdown per player | null),
  *   discarded [all tiles thrown away], lastDiscarded [thrown away by the last draw],
  *   events [what the last move scored] }.
  */
-export function newGame(mode = 'solo', rng = Math.random) {
+export function newGame(mode = 'solo', rng = Math.random, { twoTiles = false } = {}) {
   const ids = [];
   for (const t of TILE_IDS) {
     const n = TILES[t].count - (t === START_TILE ? 1 : 0);
@@ -409,6 +433,8 @@ export function newGame(mode = 'solo', rng = Math.random) {
   }
   const st = {
     mode,
+    twoTiles: !!twoTiles,
+    spare: [null, null],
     stack: shuffle(ids, rng),
     placed: [{ x: 0, y: 0, t: START_TILE, rot: 0 }],
     habitants: [],
@@ -435,6 +461,7 @@ const clone = (s) => ({
   scores: s.scores.slice(),
   tally: s.tally.map((t) => ({ ...t })),
   left: s.left.slice(),
+  spare: s.spare.slice(),
   discarded: s.discarded.slice(),
   lastDiscarded: s.lastDiscarded.slice(),
   events: [],
@@ -451,6 +478,24 @@ export function placeTile(state, x, y, rot) {
   st.lastDiscarded = [];
   st.phase = 'habitant';
   return st;
+}
+
+/** Two-tile variant: swap the tile in hand with the player's second tile (phase 'place'). */
+export function swapTile(state) {
+  const p = state.turn;
+  const other = state.spare?.[p];
+  if (state.phase !== 'place' || !state.twoTiles || other == null) return state;
+  if (!legalFor(state.placed, other).length) return state;
+  const st = clone(state);
+  st.spare[p] = state.hand;
+  st.hand = other;
+  return st;
+}
+
+/** A version-1 save of a game (before the two-tile variant): add its fields. */
+export function upgradeV1(game) {
+  if (!game || typeof game !== 'object') return game;
+  return { ...game, twoTiles: false, spare: [null, null] };
 }
 
 /** Feature indexes of the tile just placed that can take a habitant (`phase` 'habitant'). */
@@ -479,6 +524,10 @@ function award(st, comp, comps, a, final) {
 }
 
 function finish(st) {
+  for (let p = 0; p < 2; p++) {
+    if (st.spare[p] !== null) st.discarded.push(st.spare[p]); // never laid: thrown away
+    st.spare[p] = null;
+  }
   const a = build(st.placed, st.habitants);
   for (const comp of a.comps) if (comp.type !== 'field' && !comp.complete) award(st, comp, a.comps, a, true);
   for (const comp of a.comps) if (comp.type === 'field') award(st, comp, a.comps, a, true);
@@ -554,7 +603,8 @@ function claimEstimate(comp, comps) {
 
 /**
  * Greedy move for the player whose turn it is (phase 'place'): tries every legal place x
- * rotation x habitant choice and keeps the best. Returns { x, y, rot, feature | null }.
+ * rotation x habitant choice (x tile, in the two-tile variant) and keeps the best.
+ * Returns { x, y, rot, feature | null, swap } (swap: lay the second tile; call swapTile first).
  * Score = points it makes now - points the other player makes now (completions) + guessed
  * value of a claimed open feature - the cost of a habitant (higher when few are left).
  * `rng` only breaks ties. It does not look at the stack.
@@ -563,10 +613,13 @@ export function cpuMove(state, rng = Math.random) {
   const me = state.turn;
   const opp = 1 - me;
   const left = state.left[me];
-  const t = state.hand;
   let best = null;
   let bestScore = -Infinity;
-  for (const pl of legalFor(state.placed, t)) {
+  // Two-tile variant: it weighs both tiles; `swap` says it lays its second tile.
+  const tiles = [{ t: state.hand, swap: false }];
+  const other = state.twoTiles ? state.spare[me] : null;
+  if (other != null && legalFor(state.placed, other).length) tiles.push({ t: other, swap: true });
+  for (const { t, swap } of tiles) for (const pl of legalFor(state.placed, t)) {
     const placed = [...state.placed, { x: pl.x, y: pl.y, t, rot: pl.rot }];
     const a = build(placed, state.habitants);
     const featureCount = ROT[t][pl.rot].features.length;
@@ -588,7 +641,7 @@ export function cpuMove(state, rng = Math.random) {
       const s = score + rng() * 1e-3;
       if (s > bestScore) {
         bestScore = s;
-        best = { x: pl.x, y: pl.y, rot: pl.rot, feature };
+        best = { x: pl.x, y: pl.y, rot: pl.rot, feature, swap };
       }
     };
     consider(null, baseScore);
@@ -614,6 +667,11 @@ export function isValidState(s) {
     if (!s || typeof s !== 'object') return false;
     if (s.mode !== 'solo' && s.mode !== 'cpu') return false;
     const players = playersOf(s.mode);
+    if (typeof s.twoTiles !== 'boolean' || !Array.isArray(s.spare) || s.spare.length !== 2) return false;
+    if (!s.spare.every((t) => t === null || TILES[t])) return false;
+    if (!s.twoTiles && s.spare.some((t) => t !== null)) return false;
+    if (players === 1 && s.spare[1] !== null) return false;
+    if (s.phase === 'over' && s.spare.some((t) => t !== null)) return false;
     if (!['place', 'habitant', 'over'].includes(s.phase)) return false;
     for (const k of ['stack', 'placed', 'habitants', 'discarded', 'lastDiscarded', 'events']) if (!Array.isArray(s[k])) return false;
     if (!s.stack.every((t) => TILES[t]) || !s.discarded.every((t) => TILES[t]) || !s.lastDiscarded.every((t) => TILES[t])) return false;
@@ -634,6 +692,7 @@ export function isValidState(s) {
     s.stack.forEach(add);
     s.discarded.forEach(add);
     if (s.hand) add(s.hand);
+    s.spare.forEach((t) => t && add(t));
     if (!s.placed.length) return false;
     const seen = new Set();
     for (const p of s.placed) {
