@@ -1,0 +1,244 @@
+/* Calendula: page layout is in css/game.css; this file is the board, the tray and the pieces. */
+
+body {
+  /* Height taken by everything but the board: bar, date row, tray, buttons, hint, gaps. */
+  --chrome: calc(var(--safe-top) + var(--safe-bottom) + 360px);
+  --cell: min(calc(var(--col) / 7), calc((100vh - var(--chrome)) / 8));
+  --cell: min(calc(var(--col) / 7), calc((100dvh - var(--chrome)) / 8));
+  --unit: 15px; /* one cell of a piece in the tray */
+  --game-accent: #ff8a3d;
+  --paper: #2a2233;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- Date row ------------------------------------------------------------------- */
+
+.datebar {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+}
+.datebar .spacer {
+  flex: 1;
+}
+.datebar #prev,
+.datebar #next {
+  min-width: 40px;
+  font-size: 20px;
+  padding: 0 8px;
+}
+.date-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.date-label.done::after {
+  content: ' ✓';
+  color: #7ed957;
+}
+.date-label.today {
+  color: var(--game-accent);
+}
+
+/* ---- Board ---------------------------------------------------------------------- */
+
+.board {
+  position: relative;
+  width: calc(var(--cell) * 7);
+  height: calc(var(--cell) * 8);
+  border-radius: calc(var(--cell) * 0.2);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+}
+#marks {
+  pointer-events: none;
+}
+
+.cell {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  font-size: calc(var(--cell) * 0.34);
+  font-weight: 700;
+  color: #cbbfd6;
+  font-variant-numeric: tabular-nums;
+}
+.cell.month,
+.cell.weekday {
+  font-size: calc(var(--cell) * 0.27);
+  letter-spacing: -0.01em;
+  color: #ffc9a3;
+}
+.cell.weekday {
+  color: #a8d8ff;
+}
+.cell.flower {
+  font-size: calc(var(--cell) * 0.42);
+  color: #6f5a78;
+}
+.cell.target {
+  color: var(--game-accent);
+  font-size: calc(var(--cell) * 0.38);
+  background: #3a2a2f;
+}
+.cell.month.target,
+.cell.weekday.target {
+  font-size: calc(var(--cell) * 0.3);
+}
+
+/* Outline of the date's cells, drawn over the pieces so a covered one still shows. */
+.mark {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  border: 2px dashed var(--game-accent);
+  border-radius: calc(var(--cell) * 0.16);
+}
+.mark.covered {
+  border-style: solid;
+  background: rgb(255 138 61 / 0.25);
+}
+
+/* ---- Pieces --------------------------------------------------------------------- */
+
+.piece {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+}
+.piece svg,
+.tray-item svg,
+.ghost svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.piece.sel,
+.tray-item.sel svg {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgb(255 255 255 / 0.6));
+}
+.piece.lifted {
+  opacity: 0.25;
+}
+.piece.hinted {
+  animation: hinted 0.9s ease-out 2;
+}
+@keyframes hinted {
+  50% {
+    filter: drop-shadow(0 0 8px #fff);
+  }
+}
+
+.ghost {
+  position: fixed;
+  left: 0; /* placed by its transform: without these it starts from where it sits in the page */
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.5));
+}
+.snap {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* ---- Tray (carousel) ------------------------------------------------------------ */
+
+.tray {
+  width: var(--col);
+  height: calc(var(--unit) * 5 + 22px);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: none; /* scrolled by hand in calendula.js: sideways = browse, up = take a piece */
+  scrollbar-width: none;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.tray::-webkit-scrollbar {
+  display: none;
+}
+.tray-item {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--unit) * 3 + 14px);
+  height: calc(var(--unit) * 5 + 12px);
+  padding: 6px;
+  border-radius: 12px;
+}
+.tray-item {
+  cursor: grab;
+}
+.tray-item.lifted {
+  opacity: 0.25;
+}
+.tray-empty {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.controls .btn {
+  min-height: 46px;
+  font-size: 20px;
+}
+.controls .btn span {
+  font-size: 16px;
+  font-weight: 700;
+}
+.controls .btn:disabled {
+  opacity: 0.4;
+}
+
+.hint {
+  min-height: 1.35em;
+}
+
+@media (max-width: 400px) {
+  .datebar {
+    gap: 4px;
+  }
+  .datebar .btn-small {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .datebar #prev,
+  .datebar #next {
+    min-width: 34px;
+    padding: 0 4px;
+  }
+}
+
+/* Small phones (iPhone SE): drop the hint line, slimmer tray. */
+@media (max-height: 700px) {
+  body {
+    --chrome: calc(var(--safe-top) + var(--safe-bottom) + 318px);
+    --unit: 13px;
+  }
+  .hint {
+    display: none;
+  }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="#1d2030"/>
+  <!-- a small calendar grid, mostly covered by pentominoes, one date left showing -->
+  <g fill="#2a2233">
+    <rect x="16" y="16" width="88" height="88" rx="12"/>
+  </g>
+  <g stroke-linejoin="round">
+    <path d="M18 18h66v22h-44v22h-22z" fill="#ff8a3d"/>
+    <path d="M84 18h18v66h-22v-22h4z" fill="#4cb0ff"/>
+    <path d="M40 40h22v22h-22z" fill="#2a2233"/>
+    <path d="M62 40h22v22h-22z" fill="#7ed957"/>
+    <path d="M18 62h44v22h-22v18h-22z" fill="#d77bff"/>
+    <path d="M62 62h18v22h22v18h-62v-18h22z" fill="#ffc93c"/>
+  </g>
+  <rect x="42" y="42" width="18" height="18" rx="4" fill="none" stroke="#ff8a3d" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <text x="51" y="56" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="800"
+    font-size="13" text-anchor="middle" fill="#ff8a3d">12</text>
+</svg>

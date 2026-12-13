@@ -38,4 +38,11 @@ export const GAMES = [
     path: 'games/tenfold/',
     icon: 'games/tenfold/icon.svg',
   },
+  {
+    id: 'calendula',
+    title: 'Calendula',
+    tagline: 'Cover the calendar with the pieces. Leave only today\'s date showing.',
+    path: 'games/calendula/',
+    icon: 'games/calendula/icon.svg',
+  },
 ];
